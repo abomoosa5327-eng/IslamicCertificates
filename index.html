@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شهادة إشهار الإسلام</title>
+<meta name="description" content="شهادة إشهار الإسلام: يولّد الداعية شهادة إشهار الإسلام لمن أسلم على يديه، بسبع لغات، ذكر وأنثى، مع لوجو وختم وبرواز قابلين للتخصيص، وتحميل PDF وصورة، ويعمل بلا إنترنت.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="شهادة إشهار الإسلام">
+<meta property="og:description" content="شهادة إشهار الإسلام بسبع لغات، مع تخصيص كامل وتحميل PDF وصورة، وتعمل بلا إنترنت.">
+<meta property="og:image" content="assets/og.png">
+<meta name="theme-color" content="#0b2f52">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="شهادة إشهار الإسلام">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/cairo-var-arabic.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/cairo-var-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/amiri-400-arabic.woff2">
+<link rel="stylesheet" href="css/styles.css">
+<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push((e.message||"")+" @"+(e.filename||"")+":"+(e.lineno||0));document.documentElement.setAttribute("data-err",window.__errs.join(" | "));});window.addEventListener("unhandledrejection",function(e){document.documentElement.setAttribute("data-rej",String(e.reason));});</script>
+</head>
+<body class="booting">
+<h1 class="sr-only">شهادة إشهار الإسلام</h1>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="#">
+      <img class="brand-mark" src="assets/icon-192.png" alt="">
+      <span class="brand-txt">
+        <span class="brand-main" data-i18n="site">شهادة إشهار الإسلام</span>
+        <span class="brand-sub" data-i18n="sub">مولّد شهادات إشهار الإسلام للدعاة</span>
+      </span>
+    </a>
+    <div class="head-actions">
+      <button class="btn btn-ghost btn-sm" id="btnInstall" type="button" hidden data-i18n="installBtn">ثبّت التطبيق</button>
+      <button class="btn btn-ghost btn-sm" id="btnReset" type="button" data-i18n="reset">إعادة ضبط</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <section class="panel" id="controls">
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="langT">١. لغة الشهادة والواجهة</h2>
+      <div class="seg seg-wrap" id="langSeg" role="group" aria-label="language"></div>
+      <p class="note" data-i18n="langNote">اختيار اللغة يغيّر نص الشهادة والواجهة معًا في الحال.</p>
+      <label class="lbl mt12" data-i18n="orientLbl">الاتجاه</label>
+      <div class="seg" id="orientSeg" role="group">
+        <button type="button" class="seg-btn is-on" data-val="landscape" data-i18n="landscape">عرضية</button>
+        <button type="button" class="seg-btn" data-val="portrait" data-i18n="portrait">طولية</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="personT">٢. بيانات الشهادة</h2>
+      <label class="lbl" for="name" data-i18n="nameLbl">اسم من أسلم</label>
+      <input type="text" id="name" data-i18n-ph="namePh" placeholder="مثال: محمد أحمد">
+      <p class="note" data-i18n="nameNote">اتركه فارغًا لتُطبع الشهادة بنقاط تُكتب باليد.</p>
+      <label class="lbl mt10" data-i18n="genderLbl">الصيغة</label>
+      <div class="seg" id="genderSeg" role="group">
+        <button type="button" class="seg-btn is-on" data-val="m" data-i18n="male">ذكر</button>
+        <button type="button" class="seg-btn" data-val="f" data-i18n="female">أنثى</button>
+      </div>
+      <label class="lbl mt12" for="teacher" data-i18n="teacherLbl">اسم الداعية</label>
+      <input type="text" id="teacher" data-i18n-ph="teacherPh" placeholder="مثال: أ. محمد عبد الله">
+      <label class="lbl mt10" for="sigRole" data-i18n="roleLbl">صفة الموقّع</label>
+      <input type="text" id="sigRole" data-i18n-ph="roleDefault" placeholder="الداعية">
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="designT">٣. التصميم</h2>
+      <label class="lbl" data-i18n="themeLbl">اللون</label>
+      <div class="swatches" id="themeGrid"></div>
+      <label class="lbl mt12" data-i18n="frameLbl">الإطار</label>
+      <div class="frames" id="frameGrid"></div>
+      <div class="two mt12">
+        <div id="fontRow">
+          <label class="lbl" for="fontSel" data-i18n="fontLbl">الخط</label>
+          <select id="fontSel">
+            <option value="cairo">كايرو</option>
+            <option value="amiri">أميري</option>
+            <option value="reem">ريم كوفي</option>
+            <option value="naskh">نسخ</option>
+            <option value="almarai">المراعي</option>
+            <option value="tajawal">تجوال</option>
+            <option value="messiri">المسيري</option>
+            <option value="ruqaa">عارف رقعة</option>
+            <option value="rakkas">ركّاز</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="lineGap" data-i18n="gapLbl">تباعد الأسطر</label>
+          <div class="range-row"><input type="range" id="lineGap" min="80" max="170" value="100"><span class="val" id="lineGapVal">100%</span></div>
+        </div>
+      </div>
+      <div class="row between mt10">
+        <div class="row gap8"><label class="lbl" for="titleColor" style="margin:0" data-i18n="titleColorLbl">لون العنوان</label><input type="color" id="titleColor" value="#123a78"><button class="btn btn-soft btn-xs" type="button" id="titleColorReset">↺</button></div>
+        <div class="row gap8"><label class="lbl" for="bodyColor" style="margin:0" data-i18n="bodyColorLbl">لون النص</label><input type="color" id="bodyColor" value="#123a78"><button class="btn btn-soft btn-xs" type="button" id="bodyColorReset">↺</button></div>
+      </div>
+      <label class="switch mt12"><input type="checkbox" id="showPattern" checked><span data-i18n="patternLbl">زخرفة خلفية</span></label>
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="logoT">٤. الشعارات</h2>
+      <div class="switch-row">
+        <label class="switch"><input type="checkbox" id="showLogo"><span data-i18n="logoCenter">الشعار الأوسط</span></label>
+        <div class="mini-actions">
+          <button class="btn btn-soft btn-xs" type="button" id="logoUploadBtn" data-i18n="upload">رفع</button>
+          <button class="btn btn-soft btn-xs" type="button" id="logoDelete" data-i18n="remove">حذف</button>
+          <input type="file" id="logoFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="range-row"><input type="range" id="logoSize" min="40" max="240" value="100"><span class="val" id="logoSizeVal">100%</span></div>
+      <div class="switch-row mt10">
+        <label class="switch"><input type="checkbox" id="showLogoRight"><span data-i18n="logoRight">شعار اليمين</span></label>
+        <div class="mini-actions">
+          <button class="btn btn-soft btn-xs" type="button" id="logoRightUploadBtn" data-i18n="upload">رفع</button>
+          <button class="btn btn-soft btn-xs" type="button" id="logoRightDelete" data-i18n="remove">حذف</button>
+          <input type="file" id="logoRightFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="range-row"><input type="range" id="logoRightSize" min="40" max="240" value="100"><span class="val" id="logoRightSizeVal">100%</span></div>
+      <div class="switch-row mt10">
+        <label class="switch"><input type="checkbox" id="showLogoLeft"><span data-i18n="logoLeft">شعار الشمال</span></label>
+        <div class="mini-actions">
+          <button class="btn btn-soft btn-xs" type="button" id="logoLeftUploadBtn" data-i18n="upload">رفع</button>
+          <button class="btn btn-soft btn-xs" type="button" id="logoLeftDelete" data-i18n="remove">حذف</button>
+          <input type="file" id="logoLeftFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="range-row"><input type="range" id="logoLeftSize" min="40" max="240" value="100"><span class="val" id="logoLeftSizeVal">100%</span></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="badgeT">٥. عنوان الشهادة</h2>
+      <label class="lbl" data-i18n="styleLbl">الشكل</label>
+      <div class="frames" id="badgeGrid"></div>
+      <div class="row between mt8">
+        <label class="lbl" for="badgeColor" style="margin:0" data-i18n="colorLbl">اللون</label>
+        <div class="row gap8">
+          <input type="color" id="badgeColor" value="#c9a25c">
+          <button class="btn btn-soft btn-xs" type="button" id="badgeColorReset">↺</button>
+          <button class="btn btn-soft btn-xs" type="button" id="badgeUploadBtn" data-i18n="upload">رفع</button>
+          <button class="btn btn-soft btn-xs" type="button" id="badgeDelete" data-i18n="remove">حذف</button>
+          <input type="file" id="badgeFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="range-row"><input type="range" id="badgeSize" min="50" max="200" value="100"><span class="val" id="badgeSizeVal">100%</span></div>
+      <div class="two">
+        <div>
+          <label class="lbl" for="badgeAlign" data-i18n="alignLbl">الموضع</label>
+          <select id="badgeAlign">
+            <option value="center" data-i18n="center">وسط</option>
+            <option value="right" data-i18n="right">يمين</option>
+            <option value="left" data-i18n="left">شمال</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="badgeOffset">&nbsp;</label>
+          <input type="range" id="badgeOffset" min="-60" max="120" value="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="sealT">٦. الختم</h2>
+      <div class="switch-row">
+        <label class="switch"><input type="checkbox" id="showSeal" checked><span data-i18n="sealT">الختم</span></label>
+        <div class="mini-actions">
+          <button class="btn btn-soft btn-xs" type="button" id="sealUploadBtn" data-i18n="upload">رفع</button>
+          <button class="btn btn-soft btn-xs" type="button" id="sealDelete" data-i18n="remove">حذف</button>
+          <input type="file" id="sealFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="range-row"><input type="range" id="sealSize" min="50" max="200" value="100"><span class="val" id="sealSizeVal">100%</span></div>
+      <div class="row between mt8">
+        <label class="lbl" for="sealColor" style="margin:0" data-i18n="colorLbl">اللون</label>
+        <div class="row gap8">
+          <input type="color" id="sealColor" value="#2b2d8f">
+          <button class="btn btn-soft btn-xs" type="button" id="sealColorReset">↺</button>
+        </div>
+      </div>
+      <label class="lbl mt10" data-i18n="styleLbl">الشكل</label>
+      <div class="frames" id="sealGrid"></div>
+      <div class="two mt10">
+        <div><input type="text" id="sealL1" data-i18n-ph="sealL1" placeholder="السطر الأول"></div>
+        <div><input type="text" id="sealL2" data-i18n-ph="sealL2" placeholder="السطر الثاني"></div>
+      </div>
+      <input type="text" id="sealL3" class="mt8" data-i18n-ph="sealL3" placeholder="السطر الثالث">
+      <p class="note" data-i18n="sealNote">اكتب اسمك في السطر الثالث ليظهر داخل الختم.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="sigT">٧. التوقيع</h2>
+      <div class="switch-row">
+        <label class="switch"><input type="checkbox" id="showSig" checked><span data-i18n="sigT">التوقيع</span></label>
+        <div class="mini-actions">
+          <button class="btn btn-soft btn-xs" type="button" id="sigUploadBtn" data-i18n="sigUpload">رفع صورة توقيع</button>
+          <button class="btn btn-soft btn-xs" type="button" id="sigDelete" data-i18n="remove">حذف</button>
+          <input type="file" id="sigFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <p class="note" data-i18n="sigNote">بدون صورة يبقى السطر فارغًا للتوقيع باليد.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="dateT">٨. التاريخ</h2>
+      <label class="switch"><input type="checkbox" id="showDates" checked><span data-i18n="showDatesLbl">إظهار التاريخ</span></label>
+      <div class="two mt10">
+        <div>
+          <label class="lbl" for="hijri" data-i18n="hijriLbl">التاريخ الهجري</label>
+          <input type="text" id="hijri">
+        </div>
+        <div>
+          <label class="lbl" for="greg" data-i18n="gregLbl">التاريخ الميلادي</label>
+          <input type="text" id="greg">
+        </div>
+      </div>
+      <button class="btn btn-soft btn-sm mt10" type="button" id="btnToday" data-i18n="todayBtn">تاريخ اليوم</button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-h" data-i18n="qrT">٩. رمز الاستجابة السريعة</h2>
+      <label class="switch"><input type="checkbox" id="showQR" checked><span data-i18n="qrShow">إظهار الرمز أسفل الشهادة</span></label>
+      <label class="lbl mt10" for="qrSize" data-i18n="qrSizeLbl">الحجم</label>
+      <div class="range-row"><input type="range" id="qrSize" min="50" max="200" value="100"><span class="val" id="qrSizeVal">100%</span></div>
+      <label class="lbl mt10" for="qrCaption" data-i18n="qrCaptionLbl">السطر تحت الرمز</label>
+      <input type="text" id="qrCaption">
+      <label class="lbl mt10" for="qrSite" data-i18n="qrSiteLbl">اسم الموقع تحت الرمز</label>
+      <input type="text" id="qrSite" value="byenah.com">
+    </div>
+  </section>
+
+  <section class="panel preview-panel">
+    <div class="card preview-card">
+      <div class="preview-head">
+        <h2 class="card-h" data-i18n="previewT">معاينة الشهادة</h2>
+        <span class="badge" id="previewBadge">A4</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="preview" width="1754" height="1240"></canvas>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="btnImg" data-i18n="dlImg">تحميل الشهادة صورة</button>
+        <button class="btn btn-gold" type="button" id="btnPdf" data-i18n="dlPdf">تحميل الشهادة PDF</button>
+      </div>
+      <div class="row between mt10">
+        <label class="lbl" for="formatSel" style="margin:0" data-i18n="fmtLbl">صيغة الصورة</label>
+        <select id="formatSel" style="max-width:220px">
+          <option value="png" data-i18n="png">PNG — أعلى جودة</option>
+          <option value="jpg" data-i18n="jpg">JPG — أصغر حجمًا</option>
+        </select>
+      </div>
+      <p class="note" id="statusNote" role="status" aria-live="polite"></p>
+      <p class="note" data-i18n="savedNote">كل تعديل يُحفظ تلقائيًا على جهازك ويعود في كل شهادة بعدها.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <span class="foot-line" data-i18n="offlineNote">يعمل بلا إنترنت بالكامل</span>
+  <a class="khatma" href="https://byenah.com" target="_blank" rel="noopener noreferrer">
+    <span class="khatma-txt">byenah.com</span>
+  </a>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/render.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
