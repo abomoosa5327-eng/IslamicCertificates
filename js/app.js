@@ -18,6 +18,7 @@
     sealL1: "", sealL2: "", sealL3: "",
     showSig: true, sigData: "",
     showDates: true, hijri: "", greg: "", datesCustom: false,
+    showTeacherLine: true,
     showQR: true, qrScale: 1, qrCaption: "", qrSite: "byenah.com",
     showIssuer: false, issuer: "",
     showPattern: true, format: "png",
@@ -140,6 +141,7 @@
       showSig: state.showSig, teacher: state.teacher,
       sigRole: state.sigRole || t("roleDefault"),
       showDates: state.showDates, hijri: state.hijri, greg: state.greg, dateLabels: dateLabels,
+      showTeacherLine: state.showTeacherLine, teacherLine: cert.p1b,
       showQR: state.showQR && !!images.qr, qrScale: state.qrScale,
       qrCaption: state.qrCaption || cert.caption, qrSite: state.qrSite,
       showIssuer: state.showIssuer, issuer: state.issuer,
@@ -460,6 +462,7 @@
     bindCheck("showLogoLeft", "showLogoLeft");
     bindCheck("showSeal", "showSeal");
     bindCheck("showSig", "showSig");
+    bindCheck("showTeacherLine", "showTeacherLine");
     bindCheck("showDates", "showDates");
     bindCheck("showQR", "showQR");
     bindCheck("showIssuer", "showIssuer");

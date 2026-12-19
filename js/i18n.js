@@ -9,6 +9,7 @@
         p3: "نسأل الله العظيم أن يبارك له في إسلامه، وأن يشرح صدره للإيمان، ويثبّته على الحق، ويوفّقه في رحلته المباركة لتعلّم أمور دينه، وإتقان صلاته، وفهم القرآن الكريم، وتعلّم أساسيات الإسلام والعمل بها.",
         p4: "ونسأل الله أن يجعل إسلامه بداية لحياة جديدة مليئة بالإيمان والطمأنينة والهداية، وأن يرزقه العلم النافع والعمل الصالح، وأن يجعله من عباده الصالحين.",
         p5: "نسأل الله لك الثبات والهداية والتوفيق، ومرحباً بك أخاً لنا في الإسلام.",
+        p1b: "على يد /",
         caption: "لمعرفة المزيد عن الإسلام"
       },
       f: {
@@ -18,6 +19,7 @@
         p3: "نسأل الله العظيم أن يبارك لها في إسلامها، وأن يشرح صدرها للإيمان، ويثبّتها على الحق، ويوفّقها في رحلتها المباركة لتعلّم أمور دينها، وإتقان صلاتها، وفهم القرآن الكريم، وتعلّم أساسيات الإسلام والعمل بها.",
         p4: "ونسأل الله أن يجعل إسلامها بداية لحياة جديدة مليئة بالإيمان والطمأنينة والهداية، وأن يرزقها العلم النافع والعمل الصالح، وأن يجعلها من عباده الصالحات.",
         p5: "نسأل الله لكِ الثبات والهداية والتوفيق، ومرحباً بكِ أختاً لنا في الإسلام.",
+        p1b: "على يد /",
         caption: "لمعرفة المزيد عن الإسلام"
       }
     },
@@ -29,6 +31,7 @@
         p3: "We ask Allah, the Most Great, to bless him in his Islam, to expand his heart with faith, to keep him firm upon the truth, and to grant him success in his blessed journey of learning the affairs of his religion, perfecting his prayer, understanding the Noble Qur'an, and learning the foundations of Islam and acting upon them.",
         p4: "And we ask Allah to make his Islam the beginning of a new life filled with faith, tranquillity and guidance, to grant him beneficial knowledge and righteous deeds, and to make him one of His righteous servants.",
         p5: "We ask Allah to grant you steadfastness, guidance and success, and we welcome you as a brother among us in Islam.",
+        p1b: "at the hands of /",
         caption: "To learn more about Islam"
       },
       f: {
@@ -38,6 +41,7 @@
         p3: "We ask Allah, the Most Great, to bless her in her Islam, to expand her heart with faith, to keep her firm upon the truth, and to grant her success in her blessed journey of learning the affairs of her religion, perfecting her prayer, understanding the Noble Qur'an, and learning the foundations of Islam and acting upon them.",
         p4: "And we ask Allah to make her Islam the beginning of a new life filled with faith, tranquillity and guidance, to grant her beneficial knowledge and righteous deeds, and to make her one of His righteous servants.",
         p5: "We ask Allah to grant you steadfastness, guidance and success, and we welcome you as a sister among us in Islam.",
+        p1b: "at the hands of /",
         caption: "To learn more about Islam"
       }
     },
@@ -49,6 +53,7 @@
         p3: "Pedimos a Allah, el Inmenso, que le bendiga en su Islam, que le abra el pecho a la fe, que le afirme en la verdad y que le conceda el éxito en su bendecido camino de aprendizaje de los asuntos de su religión, del perfeccionamiento de su oración, de la comprensión del Noble Corán y del aprendizaje de los fundamentos del Islam y de su práctica.",
         p4: "Y pedimos a Allah que haga de su Islam el comienzo de una vida nueva llena de fe, serenidad y guía, que le conceda el conocimiento provechoso y las obras rectas, y que le haga uno de Sus siervos justos.",
         p5: "Pedimos a Allah que te conceda la firmeza, la guía y el éxito, y te damos la bienvenida como hermano nuestro en el Islam.",
+        p1b: "de la mano de /",
         caption: "Para saber más sobre el Islam"
       },
       f: {
@@ -58,6 +63,7 @@
         p3: "Pedimos a Allah, el Inmenso, que la bendiga en su Islam, que le abra el pecho a la fe, que la afirme en la verdad y que le conceda el éxito en su bendecido camino de aprendizaje de los asuntos de su religión, del perfeccionamiento de su oración, de la comprensión del Noble Corán y del aprendizaje de los fundamentos del Islam y de su práctica.",
         p4: "Y pedimos a Allah que haga de su Islam el comienzo de una vida nueva llena de fe, serenidad y guía, que le conceda el conocimiento provechoso y las obras rectas, y que la haga una de Sus siervas justas.",
         p5: "Pedimos a Allah que te conceda la firmeza, la guía y el éxito, y te damos la bienvenida como hermana nuestra en el Islam.",
+        p1b: "de la mano de /",
         caption: "Para saber más sobre el Islam"
       }
     },
@@ -69,6 +75,7 @@
         p3: "Tunamwomba Allah, Aliye Mkuu, ambariki katika Uislamu wake, amfungulie kifua chake kwa imani, amthibitishe juu ya haki, na amfanyie wepesi katika safari yake iliyobarikiwa ya kujifunza mambo ya dini yake, kuikamilisha swala yake, kuielewa Qur'an Tukufu, na kujifunza misingi ya Uislamu na kuitekeleza.",
         p4: "Na tunamwomba Allah aifanye Uislamu wake kuwa mwanzo wa maisha mapya yaliyojaa imani, utulivu na uongofu, na amruzuku elimu yenye manufaa na matendo mema, na amfanye kuwa miongoni mwa waja Wake wema.",
         p5: "Tunamwomba Allah kukupa uthabiti, uongofu na mafanikio, na tunakukaribisha kama ndugu yetu katika Uislamu.",
+        p1b: "kwa mkono wa /",
         caption: "Ili kujifunza zaidi kuhusu Uislamu"
       },
       f: {
@@ -78,6 +85,7 @@
         p3: "Tunamwomba Allah, Aliye Mkuu, ambariki katika Uislamu wake, amfungulie kifua chake kwa imani, amthibitishe juu ya haki, na amfanyie wepesi katika safari yake iliyobarikiwa ya kujifunza mambo ya dini yake, kuikamilisha swala yake, kuielewa Qur'an Tukufu, na kujifunza misingi ya Uislamu na kuitekeleza.",
         p4: "Na tunamwomba Allah aifanye Uislamu wake kuwa mwanzo wa maisha mapya yaliyojaa imani, utulivu na uongofu, na amruzuku elimu yenye manufaa na matendo mema, na amfanye kuwa miongoni mwa waja Wake wema.",
         p5: "Tunamwomba Allah kukupa uthabiti, uongofu na mafanikio, na tunakukaribisha kama dada yetu katika Uislamu.",
+        p1b: "kwa mkono wa /",
         caption: "Ili kujifunza zaidi kuhusu Uislamu"
       }
     },
@@ -89,6 +97,7 @@
         p3: "Nous demandons à Allah, l'Immense, de le bénir dans son islam, de lui ouvrir la poitrine à la foi, de l'affermir sur la vérité et de lui accorder la réussite dans son parcours béni d'apprentissage des affaires de sa religion, de la maîtrise de sa prière, de la compréhension du Noble Coran et de l'apprentissage des fondements de l'islam et de leur mise en pratique.",
         p4: "Et nous demandons à Allah de faire de son islam le début d'une vie nouvelle remplie de foi, de sérénité et de guidée, de lui accorder le savoir utile et les œuvres pieuses, et de le compter parmi Ses serviteurs vertueux.",
         p5: "Nous demandons à Allah de t'accorder la constance, la guidée et la réussite, et nous te souhaitons la bienvenue comme notre frère en islam.",
+        p1b: "par l'intermédiaire de /",
         caption: "Pour en savoir plus sur l'islam"
       },
       f: {
@@ -98,6 +107,7 @@
         p3: "Nous demandons à Allah, l'Immense, de la bénir dans son islam, de lui ouvrir la poitrine à la foi, de l'affermir sur la vérité et de lui accorder la réussite dans son parcours béni d'apprentissage des affaires de sa religion, de la maîtrise de sa prière, de la compréhension du Noble Coran et de l'apprentissage des fondements de l'islam et de leur mise en pratique.",
         p4: "Et nous demandons à Allah de faire de son islam le début d'une vie nouvelle remplie de foi, de sérénité et de guidée, de lui accorder le savoir utile et les œuvres pieuses, et de la compter parmi Ses servantes vertueuses.",
         p5: "Nous demandons à Allah de t'accorder la constance, la guidée et la réussite, et nous te souhaitons la bienvenue comme notre sœur en islam.",
+        p1b: "par l'intermédiaire de /",
         caption: "Pour en savoir plus sur l'islam"
       }
     },
@@ -109,6 +119,7 @@
         p3: "Pedimos a Allah, o Imenso, que o abençoe no seu Islã, que lhe abra o peito à fé, que o firme na verdade e que lhe conceda êxito na sua abençoada jornada de aprendizagem dos assuntos da sua religião, do aperfeiçoamento da sua oração, da compreensão do Nobre Alcorão e da aprendizagem dos fundamentos do Islã e da sua prática.",
         p4: "E pedimos a Allah que faça do seu Islã o início de uma vida nova cheia de fé, tranquilidade e orientação, que lhe conceda o conhecimento útil e as boas obras, e que o faça um dos Seus servos justos.",
         p5: "Pedimos a Allah que te conceda firmeza, orientação e êxito, e damos-te as boas-vindas como nosso irmão no Islã.",
+        p1b: "pelas mãos de /",
         caption: "Para saber mais sobre o Islã"
       },
       f: {
@@ -118,6 +129,7 @@
         p3: "Pedimos a Allah, o Imenso, que a abençoe no seu Islã, que lhe abra o peito à fé, que a firme na verdade e que lhe conceda êxito na sua abençoada jornada de aprendizagem dos assuntos da sua religião, do aperfeiçoamento da sua oração, da compreensão do Nobre Alcorão e da aprendizagem dos fundamentos do Islã e da sua prática.",
         p4: "E pedimos a Allah que faça do seu Islã o início de uma vida nova cheia de fé, tranquilidade e orientação, que lhe conceda o conhecimento útil e as boas obras, e que a faça uma das Suas servas justas.",
         p5: "Pedimos a Allah que te conceda firmeza, orientação e êxito, e damos-te as boas-vindas como nossa irmã no Islã.",
+        p1b: "pelas mãos de /",
         caption: "Para saber mais sobre o Islã"
       }
     },
@@ -129,6 +141,7 @@
         p3: "Hinihiling namin kay Allah, ang Dakila, na pagpalain siya sa kanyang Islam, buksan ang kanyang dibdib sa pananampalataya, patatagin siya sa katotohanan, at bigyan siya ng tagumpay sa kanyang pinagpalang paglalakbay sa pag-aaral ng mga usapin ng kanyang relihiyon, sa pagpapahusay ng kanyang salah, sa pag-unawa sa Marangal na Qur'an, at sa pag-aaral ng mga saligan ng Islam at pagsasagawa nito.",
         p4: "At hinihiling namin kay Allah na gawin ang kanyang Islam na simula ng isang bagong buhay na puno ng pananampalataya, katahimikan at patnubay, bigyan siya ng kapaki-pakinabang na kaalaman at mabubuting gawa, at gawin siya na isa sa Kanyang mga matuwid na lingkod.",
         p5: "Hinihiling namin kay Allah para sa iyo ang katatagan, patnubay at tagumpay, at maligayang pagdating bilang aming kapatid sa Islam.",
+        p1b: "sa pamamagitan ng /",
         caption: "Upang matuto pa tungkol sa Islam"
       },
       f: {
@@ -138,6 +151,7 @@
         p3: "Hinihiling namin kay Allah, ang Dakila, na pagpalain siya sa kanyang Islam, buksan ang kanyang dibdib sa pananampalataya, patatagin siya sa katotohanan, at bigyan siya ng tagumpay sa kanyang pinagpalang paglalakbay sa pag-aaral ng mga usapin ng kanyang relihiyon, sa pagpapahusay ng kanyang salah, sa pag-unawa sa Marangal na Qur'an, at sa pag-aaral ng mga saligan ng Islam at pagsasagawa nito.",
         p4: "At hinihiling namin kay Allah na gawin ang kanyang Islam na simula ng isang bagong buhay na puno ng pananampalataya, katahimikan at patnubay, bigyan siya ng kapaki-pakinabang na kaalaman at mabubuting gawa, at gawin siya na isa sa Kanyang mga matuwid na lingkod.",
         p5: "Hinihiling namin kay Allah para sa iyo ang katatagan, patnubay at tagumpay, at maligayang pagdating bilang aming kapatid na babae sa Islam.",
+        p1b: "sa pamamagitan ng /",
         caption: "Upang matuto pa tungkol sa Islam"
       }
     }

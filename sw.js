@@ -1,5 +1,5 @@
 /* عمل بلا إنترنت بالكامل: تخزين مسبق لكل ملفات الموقع */
-var VERSION = "islamcert-v3";
+var VERSION = "islamcert-v4";
 var ASSETS = [
   "./",
   "index.html",

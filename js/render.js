@@ -1076,7 +1076,39 @@
       ctx.stroke();
       ctx.restore();
     }
-    y += 24 * scale + (o.gapExtra || 0);
+    /* سطر «على يد / اسم الداعية» */
+    if (o.showTeacherLine !== false && o.teacher && o.teacherLine) {
+      y += 20 * scale;
+      var pSize = 21 * scale, nSize = 25 * scale;
+      setFont(pSize, 600, famBody.body);
+      var pw = ctx.measureText(o.teacherLine).width;
+      setFont(nSize, 800, famName.title);
+      var nw2 = ctx.measureText(o.teacher).width;
+      var totW = pw + nw2 + 8 * scale;
+      if (totW > contentW * 0.92) {
+        var k = (contentW * 0.92) / totW;
+        pSize *= k; nSize *= k; totW = contentW * 0.92;
+      }
+      if (!dry) {
+        var startX = dir === 'rtl' ? cx + totW / 2 : cx - totW / 2;
+        ctx.save();
+        ctx.textAlign = dir === 'rtl' ? 'right' : 'left';
+        setFont(pSize, 600, famBody.body);
+        ctx.fillStyle = hexA(t.ink, 0.62);
+        ctx.fillText(o.teacherLine, startX, y + nSize * 0.72);
+        var shift = pw + 8 * scale;
+        ctx.textAlign = dir === 'rtl' ? 'right' : 'left';
+        setFont(nSize, 800, famName.title);
+        ctx.fillStyle = t.ink;
+        ctx.fillText(o.teacher, dir === 'rtl' ? startX - shift : startX + shift, y + nSize * 0.74);
+        ctx.restore();
+      }
+      y += nSize * 0.98 + 8 * scale + (o.gapExtra || 0) * 0.4;
+    } else {
+      y += 22 * scale;
+    }
+
+    y += 14 * scale + (o.gapExtra || 0);
 
     var bodySize = 25 * scale;
     var paraGap = 16 * scale + (o.gapExtra || 0);
