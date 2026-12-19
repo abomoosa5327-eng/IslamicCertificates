@@ -318,3 +318,14 @@ body.shot .canvas-wrap canvas{max-width:none;width:auto;height:auto;border-radiu
 @media(min-width:981px){
   .preview-card{position:sticky;top:76px}
 }
+
+/* منتقي لغة الشهادة */
+.picker{position:relative}
+.picker-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.picker-btn:hover{border-color:var(--blue-600)}
+.picker-btn svg{opacity:.6}
+.picker-list{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:60;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(11,61,107,.18);max-height:380px;overflow:auto}
+.picker-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:700;color:var(--ink-2)}
+.picker-item:hover{background:#eef4fb}
+.picker-item[aria-selected="true"]{background:var(--gold-soft);color:var(--blue-900)}
+.picker-item .pi-code{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.06em}

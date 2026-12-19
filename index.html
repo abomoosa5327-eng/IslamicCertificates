@@ -45,9 +45,16 @@
   <section class="panel" id="controls">
 
     <div class="card">
-      <h2 class="card-h" data-i18n="langT">١. لغة الشهادة والواجهة</h2>
-      <div class="seg seg-wrap" id="langSeg" role="group" aria-label="language"></div>
-      <p class="note" data-i18n="langNote">اختيار اللغة يغيّر نص الشهادة والواجهة معًا في الحال.</p>
+      <h2 class="card-h">١. لغة الشهادة</h2>
+      <label class="lbl" for="langBtn">لغة الشهادة</label>
+      <div class="picker" id="langPicker">
+        <button type="button" class="picker-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="langBtnTxt">العربية</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="picker-list" id="langList" role="listbox" aria-label="لغة الشهادة" hidden></ul>
+      </div>
+      <p class="note">اختيار اللغة يغيّر نص الشهادة وتاريخها وسطر «لمعرفة المزيد عن الإسلام» تحت رمز QR. واجهة الموقع تبقى عربية دائمًا.</p>
       <label class="lbl mt12" data-i18n="orientLbl">الاتجاه</label>
       <div class="seg" id="orientSeg" role="group">
         <button type="button" class="seg-btn is-on" data-val="landscape" data-i18n="landscape">عرضية</button>

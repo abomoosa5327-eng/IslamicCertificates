@@ -17,7 +17,7 @@
     showSeal: true, sealStyle: "classic", sealScale: 1, sealColor: "", sealData: "",
     sealL1: "", sealL2: "", sealL3: "",
     showSig: true, sigData: "",
-    showDates: true, hijri: "", greg: "",
+    showDates: true, hijri: "", greg: "", datesCustom: false,
     showQR: true, qrScale: 1, qrCaption: "", qrSite: "byenah.com",
     showIssuer: false, issuer: "",
     showPattern: true, format: "png",
@@ -165,23 +165,14 @@
 
   /* ---------- اللغة والواجهة ---------- */
   function applyLang() {
-    var lang = state.lang;
-    var dir = I.dir(lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = dir;
-    var nodes = document.querySelectorAll("[data-i18n]");
-    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
-    var phs = document.querySelectorAll("[data-i18n-ph]");
-    for (var j = 0; j < phs.length; j++) phs[j].setAttribute("placeholder", t(phs[j].getAttribute("data-i18n-ph")));
-    var fontRow = $("fontRow");
-    if (fontRow) fontRow.style.display = lang === "ar" ? "" : "none";
-    var langs = document.querySelectorAll("#langSeg .seg-btn");
-    for (var k = 0; k < langs.length; k++) langs[k].classList.toggle("is-on", langs[k].getAttribute("data-val") === lang);
-    var segs = document.querySelectorAll("#genderSeg .seg-btn");
-    for (var g = 0; g < segs.length; g++) segs[g].classList.toggle("is-on", segs[g].getAttribute("data-val") === state.gender);
-    var ors = document.querySelectorAll("#orientSeg .seg-btn");
-    for (var o = 0; o < ors.length; o++) ors[o].classList.toggle("is-on", ors[o].getAttribute("data-val") === state.orientation);
-    document.title = I.t(lang, "site") + " — " + I.t(lang, "sub");
+    document.documentElement.lang = "ar";
+    document.documentElement.dir = "rtl";
+    var btnTxt = $("langBtnTxt");
+    if (btnTxt) {
+      for (var i = 0; i < I.LANGS.length; i++) if (I.LANGS[i].code === state.lang) btnTxt.textContent = I.LANGS[i].name;
+    }
+    var items = document.querySelectorAll("#langList .picker-item");
+    for (var j = 0; j < items.length; j++) items[j].setAttribute("aria-selected", items[j].getAttribute("data-val") === state.lang ? "true" : "false");
     renderSoon();
   }
 
@@ -424,8 +415,8 @@
     bindText("name", "name");
     bindText("teacher", "teacher");
     bindText("sigRole", "sigRole");
-    bindText("hijri", "hijri");
-    bindText("greg", "greg");
+    bindText("hijri", "hijri", function () { state.datesCustom = true; });
+    bindText("greg", "greg", function () { state.datesCustom = true; });
     bindText("qrCaption", "qrCaption");
     bindText("qrSite", "qrSite");
     bindText("issuer", "issuer");
@@ -521,23 +512,51 @@
   }
 
   /* ---------- البداية ---------- */
-  function buildLangSeg() {
-    var host = $("langSeg");
-    if (!host) return;
-    host.innerHTML = "";
+  function buildLangPicker() {
+    var list = $("langList"), btn = $("langBtn");
+    if (!list || !btn) return;
+    list.innerHTML = "";
     I.LANGS.forEach(function (l) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "seg-btn" + (state.lang === l.code ? " is-on" : "");
-      b.setAttribute("data-val", l.code);
-      b.textContent = l.name;
-      b.addEventListener("click", function () {
+      var li = document.createElement("li");
+      li.className = "picker-item";
+      li.setAttribute("role", "option");
+      li.setAttribute("data-val", l.code);
+      li.tabIndex = 0;
+      li.innerHTML = '<span class="pi-name">' + l.name + '</span><span class="pi-code">' + l.code.toUpperCase() + '</span>';
+      function choose() {
         state.lang = l.code;
-        refreshDates(false);
-        save(); applyLang();
-      });
-      host.appendChild(b);
+        if (!state.datesCustom) refreshDates(true);
+        save();
+        closePicker();
+        applyLang();
+        if ($("hijri")) $("hijri").value = state.hijri;
+        if ($("greg")) $("greg").value = state.greg;
+        renderPreview();
+      }
+      li.addEventListener("click", choose);
+      li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } });
+      list.appendChild(li);
     });
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (list.hidden) openPicker(); else closePicker();
+    });
+    document.addEventListener("click", function (e) {
+      if (!list.hidden && !$("langPicker").contains(e.target)) closePicker();
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !list.hidden) closePicker(); });
+  }
+  function openPicker() {
+    var list = $("langList"), btn = $("langBtn");
+    if (!list) return;
+    list.hidden = false;
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  }
+  function closePicker() {
+    var list = $("langList"), btn = $("langBtn");
+    if (!list) return;
+    list.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
   }
 
   function init() {
@@ -553,7 +572,7 @@
     } catch (e) { }
 
     refreshDates(false);
-    buildLangSeg();
+    buildLangPicker();
     buildThemeGrid();
     buildFrameGrid();
     buildBadgeGrid();
@@ -598,6 +617,7 @@
     window.addEventListener("appinstalled", function () { if (installBtn) installBtn.hidden = true; });
 
     if (/[?&]selftest=1/.test(location.search)) setTimeout(selfTest, 900);
+    if (/[?&]picker=1/.test(location.search)) setTimeout(openPicker, 700);
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       navigator.serviceWorker.register("sw.js").catch(function () { });
     }
