@@ -628,12 +628,21 @@
     var out = [];
     var langs = I.LANGS.map(function (l) { return l.code; });
     var saved = { lang: state.lang, gender: state.gender, name: state.name, teacher: state.teacher };
+    var frames = window.Cert.FRAMES.map(function (f) { return f.id; });
+    var savedFrame = state.frame;
     langs.forEach(function (lg) {
       ["m", "f"].forEach(function (g) {
         state.lang = lg; state.gender = g; state.name = "Ahmad Ali"; state.teacher = "Abdullah Ahmad";
         refreshDates(true);
+        var worst = null;
+        frames.forEach(function (fr) {
+          state.frame = fr;
+          var r2 = window.Cert.render(canvas, buildOptions());
+          if (r2.warnings.length && !worst) worst = fr + ":" + r2.warnings.join("+");
+        });
+        state.frame = savedFrame;
         var res = window.Cert.render(canvas, buildOptions());
-        out.push(lg + "-" + g + ":" + (res.warnings.length ? res.warnings.join("+") : "ok") + "@" + res.scale.toFixed(2));
+        out.push(lg + "-" + g + ":" + (worst ? "WARN " + worst : "ok") + "@" + res.scale.toFixed(2));
       });
     });
     state.lang = saved.lang; state.gender = saved.gender; state.name = saved.name; state.teacher = saved.teacher;

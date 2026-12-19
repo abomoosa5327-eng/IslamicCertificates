@@ -993,24 +993,61 @@
       ctx.beginPath(); ctx.arc(cx - dw / 2, y, 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(cx + dw / 2, y, 3.5, 0, Math.PI * 2); ctx.fill();
     }
-    y += 24 * scale + (o.gapExtra || 0);
+    y += 26 * scale + (o.gapExtra || 0);
 
     /* 5) النص: سطر التمهيد ثم الاسم ثم الفقرات */
     var lhMul = o.lineGap || 1;
-    function paragraph(text, size, weight, color, lh, family, maxW) {
+    function paragraph(text, size, weight, color, lh, family, maxW, justify) {
       if (!text) return 0;
+      var w = maxW || contentW;
       setFont(size, weight, family);
       ctx.fillStyle = color;
-      var lines = wrap(ctx, text, maxW || contentW);
+      var lines = wrap(ctx, text, w);
       for (var i = 0; i < lines.length; i++) {
-        if (!dry) ctx.fillText(lines[i], cx, y + size * 0.84);
+        var baseY = y + size * 0.84;
+        var isLast = i === lines.length - 1;
+        if (!dry) {
+          if (justify && !isLast && lines.length > 1) {
+            var words = lines[i].split(' ');
+            if (words.length > 1) {
+              var total = ctx.measureText(lines[i]).width;
+              var spaceW = ctx.measureText(' ').width;
+              var extra = (w - total) / (words.length - 1);
+              var gap = spaceW + extra;
+              if (extra >= 0 && extra < size * 0.5) {
+                ctx.save();
+                ctx.textAlign = 'start';
+                var px = dir === 'rtl' ? cx + w / 2 : cx - w / 2;
+                for (var wi = 0; wi < words.length; wi++) {
+                  var ww = ctx.measureText(words[wi]).width;
+                  if (dir === 'rtl') {
+                    ctx.textAlign = 'right';
+                    ctx.fillText(words[wi], px, baseY);
+                    px -= ww + gap;
+                  } else {
+                    ctx.textAlign = 'left';
+                    ctx.fillText(words[wi], px, baseY);
+                    px += ww + gap;
+                  }
+                }
+                ctx.restore();
+              } else {
+                ctx.fillText(lines[i], cx, baseY);
+              }
+            } else {
+              ctx.fillText(lines[i], cx, baseY);
+            }
+          } else {
+            ctx.fillText(lines[i], cx, baseY);
+          }
+        }
         y += size * lh;
       }
       return lines.length;
     }
 
-    paragraph(o.p1, 27 * scale, 600, o.bodyColor || hexA(t.ink, 0.88), 1.5 * lhMul, famBody.body, contentW * 0.92);
-    y += 2 * scale;
+    paragraph(o.p1, 27 * scale, 600, o.bodyColor || hexA(t.ink, 0.88), 1.55 * lhMul, famBody.body, contentW * 0.92);
+    y += 8 * scale + (o.gapExtra || 0) * 0.35;
 
     /* الاسم */
     var nameTxt = (o.student || '').trim();
@@ -1039,16 +1076,17 @@
       ctx.stroke();
       ctx.restore();
     }
-    y += 22 * scale + (o.gapExtra || 0);
+    y += 24 * scale + (o.gapExtra || 0);
 
     var bodySize = 25 * scale;
-    paragraph(o.p2, bodySize, 600, o.bodyColor || hexA(t.ink, 0.9), 1.66 * lhMul, famBody.body, contentW * 0.94);
-    y += 8 * scale + (o.gapExtra || 0) * 0.5;
-    paragraph(o.p3, bodySize, 600, o.bodyColor || hexA(t.ink, 0.9), 1.66 * lhMul, famBody.body, contentW * 0.94);
-    y += 8 * scale + (o.gapExtra || 0) * 0.5;
-    paragraph(o.p4, bodySize, 600, o.bodyColor || hexA(t.ink, 0.9), 1.66 * lhMul, famBody.body, contentW * 0.94);
-    y += 8 * scale + (o.gapExtra || 0) * 0.5;
-    paragraph(o.p5, bodySize, 700, o.bodyColor || hexA(t.ink, 0.95), 1.6 * lhMul, famBody.body, contentW * 0.92);
+    var paraGap = 16 * scale + (o.gapExtra || 0);
+    paragraph(o.p2, bodySize, 600, o.bodyColor || hexA(t.ink, 0.9), 1.74 * lhMul, famBody.body, contentW * 0.94, true);
+    y += paraGap;
+    paragraph(o.p3, bodySize, 600, o.bodyColor || hexA(t.ink, 0.9), 1.74 * lhMul, famBody.body, contentW * 0.94, true);
+    y += paraGap;
+    paragraph(o.p4, bodySize, 600, o.bodyColor || hexA(t.ink, 0.9), 1.74 * lhMul, famBody.body, contentW * 0.94, true);
+    y += paraGap;
+    paragraph(o.p5, bodySize, 700, o.bodyColor || hexA(t.ink, 0.95), 1.7 * lhMul, famBody.body, contentW * 0.92);
 
     var contentY = y;
 
@@ -1067,7 +1105,7 @@
     if (contentY > footTop) warnings.push('footer-tight');
 
     /* 7) التوقيع والختم */
-    var footY = Math.max(contentY + 6 * scale, footTop);
+    var footY = Math.max(contentY + 20 * scale, footTop);
     var sigX = dir === 'rtl' ? cx + contentW * 0.25 : cx - contentW * 0.25;
     var sealX = dir === 'rtl' ? cx - contentW * 0.25 : cx + contentW * 0.25;
 
@@ -1222,8 +1260,9 @@
     /* توزيع الفراغ الزيادة: ننزّل المحتوى شوية بدل ما يتكدّس فوق */
     var spare = Math.max(0, result.footTop - result.contentEnd);
     var unit = Math.min(S.w, S.h);
-    var gapExtra = Math.min((spare * 0.72) / 4, unit * 0.035);
-    var offset = Math.min(Math.max(0, spare - gapExtra * 4) * 0.5, unit * 0.12);
+    var gapCount = 5; /* بعد العنوان، بعد الاسم، وبين الفقرات، وقبل التوقيع */
+    var gapExtra = Math.min(spare / (gapCount + 1), unit * 0.045);
+    var offset = Math.min(Math.max(0, spare - gapExtra * gapCount) * 0.28, unit * 0.045);
     var opts = Object.assign({}, o, { offset: offset, gapExtra: gapExtra });
     var out = paint(ctx, S.w, S.h, opts, chosen, true);
     var guard = 0;
