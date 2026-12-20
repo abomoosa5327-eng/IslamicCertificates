@@ -1,9 +1,11 @@
 /* عمل بلا إنترنت بالكامل: تخزين مسبق لكل ملفات الموقع */
-var VERSION = "islamcert-v6";
+var VERSION = "islamcert-v7";
 var ASSETS = [
   "./",
   "index.html",
   "css/styles.css",
+  "js/vendor/qrcode.js",
+  "js/vendor/qrcode-utf8.js",
   "js/i18n.js",
   "js/dates.js",
   "js/render.js",

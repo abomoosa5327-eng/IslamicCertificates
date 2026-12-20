@@ -1607,6 +1607,33 @@
     y += paraGap;
     paragraph(o.p5, bodySize, 700, o.bodyColor || hexA(t.ink, 0.95), 1.7 * lhMul, famBody.body, contentW * 0.92);
 
+    /* التاريخ بعد الصيغة: سطر مركزي أسفل النص مباشرة (هجري وميلادي) */
+    if (o.showDates) {
+      var dlab0 = o.dateLabels || { hijri: '', greg: '' };
+      var hTxt = (dlab0.hijri ? dlab0.hijri + ': ' : '') + (o.hijri || '');
+      var gTxt = (dlab0.greg ? dlab0.greg + ': ' : '') + (o.greg || '');
+      y += 14 * scale + (o.gapExtra || 0) * 0.5;
+      var dSize = 16 * scale, dGuard = 0;
+      var oneLine = hTxt + "   •   " + gTxt;
+      setFont(dSize, 700, famBody.body);
+      while (ctx.measureText(oneLine).width > contentW * 0.9 && dSize > 10 * scale && dGuard++ < 40) {
+        dSize -= 0.6 * scale;
+        setFont(dSize, 700, famBody.body);
+      }
+      var twoLines = ctx.measureText(oneLine).width > contentW * 0.9;
+      if (!dry) {
+        ctx.fillStyle = hexA(t.ink, 0.78);
+        ctx.textAlign = 'center';
+        if (!twoLines) {
+          ctx.fillText(oneLine, cx, y + dSize * 0.86);
+        } else {
+          ctx.fillText(hTxt, cx, y + dSize * 0.86);
+          ctx.fillText(gTxt, cx, y + dSize * 0.86 + dSize * 1.35);
+        }
+      }
+      y += twoLines ? dSize * 2.3 : dSize * 1.15;
+    }
+
     var contentY = y;
 
     /* 6) الشريط السفلي: رمز QR في الوسط والتاريخان على الجانبين */
@@ -1616,7 +1643,7 @@
     if (o.showQR && o.images && o.images.qr) {
       qrBlockH = qs + (o.qrCaption ? 22 * scale : 0) + (o.qrSite ? 20 * scale : 0) + 6 * scale;
     }
-    var datesH = o.showDates ? 20 * scale : 0;
+    var datesH = 0; /* التاريخ انتقل لتدفق النص بعد الصيغة */
     var bandH = Math.max(qrBlockH, datesH);
     var bandTop = bottomLimit - bandH;
     var footH = 126 * scale;
@@ -1745,43 +1772,6 @@
           w: qs + 12 * scale,
           h: (ty + (o.qrSite ? 8 * scale : 4 * scale)) - (qy - 6 * scale)
         };
-      }
-    }
-
-    if (o.showDates) {
-      var dlab = o.dateLabels || { hijri: '', greg: '' };
-      if (!dry) {
-        var dy = bandTop + bandH / 2 + 4 * scale;
-        var qrHalf = (o.showQR && o.images && o.images.qr) ? qs / 2 + 14 * scale : 0;
-        var availD = W / 2 - padX - qrHalf - 10 * scale;
-        function dateBlock(label, value, anchorX, align) {
-          var txt = (label ? label + ': ' : '') + (value || '');
-          if (!txt.trim()) return;
-          var size = 14 * scale, guard = 0;
-          setFont(size, 700, famBody.body);
-          while (ctx.measureText(txt).width > availD && size > 9 * scale && guard++ < 40) {
-            size -= 0.5 * scale;
-            setFont(size, 700, famBody.body);
-          }
-          ctx.fillStyle = hexA(t.ink, 0.72);
-          ctx.textAlign = align;
-          if (ctx.measureText(txt).width <= availD) {
-            ctx.fillText(txt, anchorX, dy);
-          } else {
-            /* سطرين: التسمية فوق والقيمة تحت، عشان مايتصادمش مع رمز QR */
-            ctx.fillText(label || '', anchorX, dy - size * 0.66);
-            var vs = size, vGuard = 0;
-            setFont(vs, 700, famBody.body);
-            while (ctx.measureText(value || '').width > availD && vs > 8 * scale && vGuard++ < 40) {
-              vs -= 0.5 * scale;
-              setFont(vs, 700, famBody.body);
-            }
-            ctx.fillText(value || '', anchorX, dy + vs * 0.86);
-          }
-        }
-        dateBlock(dlab.hijri, o.hijri, W - padX, 'right');
-        dateBlock(dlab.greg, o.greg, padX, 'left');
-        ctx.textAlign = 'center';
       }
     }
 

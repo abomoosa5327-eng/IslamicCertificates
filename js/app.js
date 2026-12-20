@@ -25,7 +25,7 @@
     showSig: true, sigData: "",
     showDates: true, dateISO: "", datesCustom: false,
     showTeacherLine: true,
-    showQR: true, qrScale: 1, qrCaption: "", qrSite: QR.site, qrData: "", qrUrl: "https://byenah.com",
+    showQR: true, qrScale: 1, qrCaption: "", qrSite: QR.site, qrSiteAuto: true, qrData: "", qrUrl: "https://byenah.com",
     showIssuer: false, issuer: "",
     showPattern: true, format: "png", zipKind: "img",
     badgeData: "", medallionData: ""
@@ -92,7 +92,7 @@
     input.addEventListener("change", function () {
       var f = input.files && input.files[0];
       if (!f) return;
-      if (f.size > 12 * 1024 * 1024) { toast("الملف كبير — الحد ١٢ ميجا"); input.value = ""; return; }
+      if (f.size > 12 * 1024 * 1024) { toast("حجم الملف كبير، والحد الأقصى ١٢ ميجابايت"); input.value = ""; return; }
       fileToDataURL(f, maxSide || 900, function (data) { onData(data); input.value = ""; });
     });
   }
@@ -462,13 +462,48 @@
       setBusy(false);
     }, "image/png", 0.95);
   }
+  function normalizeUrl(u) {
+    u = String(u || "").trim();
+    if (!u) return "";
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    return u;
+  }
+  function makeQrDataUrl(url) {
+    try {
+      if (!window.qrcode) return null;
+      var qr = window.qrcode(0, "M");
+      qr.addData(url, "Byte");
+      qr.make();
+      return qr.createDataURL(8, 0);
+    } catch (e) { return null; }
+  }
+  function hostOf(u) {
+    try { return new URL(normalizeUrl(u)).host.replace(/^www\./, ""); } catch (e) { return ""; }
+  }
+  function refreshQr() {
+    if (state.qrSiteAuto) {
+      var h = hostOf(state.qrUrl);
+      if (h) {
+        state.qrSite = h;
+        if ($("qrSite")) $("qrSite").value = h;
+        save();
+      }
+    }
+    if (state.qrData) {
+      loadImage(state.qrData).then(function (i) { images.qr = i; renderSoon(); });
+      return;
+    }
+    var url = normalizeUrl(state.qrUrl);
+    var d = url ? makeQrDataUrl(url) : null;
+    if (d) loadImage(d).then(function (i) { images.qr = i; renderSoon(); });
+    else { images.qr = null; renderSoon(); }
+  }
   function qrLink(res) {
     if (!state.showQR || !images.qr) return null;
     var box = res && res.qrBox;
     if (!box) return null;
-    var url = String(state.qrUrl || "").trim();
+    var url = normalizeUrl(state.qrUrl);
     if (!url) return null;
-    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
     return { rect: box, url: url };
   }
   function exportPdf() {
@@ -478,6 +513,39 @@
     window.PdfLite.fromCanvas(canvas, state.orientation, qrLink(lastRes)).then(function (blob) {
       window.CertExport.download(blob, certFileName(currentName(), "pdf"));
       setBusy(false);
+    }).catch(function () { setBusy(false); });
+  }
+
+  /* ---------- المشاركة (Web Share مع ملفات) ---------- */
+  function buildBlob(kind) {
+    if (kind === "pdf") return window.PdfLite.fromCanvas(canvas, state.orientation, qrLink(lastRes));
+    return new Promise(function (res) {
+      canvas.toBlob(function (b) { res(b); }, "image/png", 0.95);
+    });
+  }
+  function shareCert(kind) {
+    if (busy) return;
+    setBusy(true);
+    toast("جارٍ تجهيز الملف للمشاركة…");
+    buildBlob(kind).then(function (blob) {
+      if (!blob) { setBusy(false); return; }
+      var name = certFileName(currentName(), kind === "pdf" ? "pdf" : "png");
+      var file = new File([blob], name, { type: blob.type });
+      var canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      if (canFiles) {
+        navigator.share({ files: [file], title: "شهادة إشهار الإسلام", text: "شهادة إشهار الإسلام" })
+          .then(function () { setBusy(false); })
+          .catch(function (err) {
+            setBusy(false);
+            if (err && err.name === "AbortError") return;
+            window.CertExport.download(blob, name);
+            status("تعذّرت المشاركة المباشرة، فتم تنزيل الملف على جهازك.");
+          });
+        return;
+      }
+      window.CertExport.download(blob, name);
+      setBusy(false);
+      status("متصفحك لا يدعم المشاركة المباشرة للملفات، فتم تنزيل الملف على جهازك.");
     }).catch(function () { setBusy(false); });
   }
 
@@ -496,12 +564,12 @@
     var type = state.format === "jpg" ? "image/jpeg" : "image/png";
     var i = 0;
     setBusy(true);
-    status("جاري تجهيز الصور… ٠/" + names.length, true);
+    status("جارٍ تجهيز الصور… ٠/" + names.length, true);
     function next() {
-      if (i >= names.length) { status("تم تنزيل " + names.length + " صورة، كل واحدة باسم صاحبها"); setBusy(false); return; }
+      if (i >= names.length) { status("تم تنزيل " + names.length + " صورة، وكل صورة باسم صاحبها"); setBusy(false); return; }
       var nm = names[i];
       renderTo(c, nm);
-      status("جاري تجهيز الصور… " + (i + 1) + "/" + names.length, true);
+      status("جارٍ تجهيز الصور… " + (i + 1) + "/" + names.length, true);
       c.toBlob(function (blob) {
         if (blob) window.CertExport.download(blob, certFileName(nm, ext));
         i++;
@@ -518,19 +586,19 @@
     var pages = [];
     var i = 0;
     setBusy(true);
-    status("جاري تجهيز PDF… ٠/" + names.length, true);
+    status("جارٍ تجهيز ملف PDF… ٠/" + names.length, true);
     function next() {
       if (i >= names.length) {
         window.PdfLite.fromJpegs(pages, state.orientation).then(function (blob) {
           window.CertExport.download(blob, "شهادات-" + names.length + ".pdf");
-          status("تم تنزيل ملف PDF فيه " + names.length + " شهادة، كل شهادة باسم صاحبها");
+          status("تم تنزيل ملف PDF يحتوي على " + names.length + " شهادة، كل شهادة باسم صاحبها");
           setBusy(false);
         }).catch(function () { setBusy(false); });
         return;
       }
       var nm = names[i];
       renderTo(c, nm);
-      status("جاري تجهيز PDF… " + (i + 1) + "/" + names.length, true);
+      status("جارٍ تجهيز ملف PDF… " + (i + 1) + "/" + names.length, true);
       var pageRes = lastBulkRes;
       c.toBlob(function (blob) {
         blob.arrayBuffer().then(function (ab) {
@@ -551,18 +619,18 @@
     var entries = [];
     var i = 0;
     setBusy(true);
-    status("جاري تجهيز الملف المضغوط… ٠/" + names.length, true);
+    status("جارٍ تجهيز الملف المضغوط… ٠/" + names.length, true);
     function next() {
       if (i >= names.length) {
         var zipBlob = window.CertExport.zip(entries);
         window.CertExport.download(zipBlob, "شهادات-" + names.length + (kind === "pdf" ? "-pdf" : "") + ".zip");
-        status("تم تنزيل ملف ZIP فيه " + names.length + " " + (kind === "pdf" ? "ملف PDF" : "صورة") + "، كل ملف باسم صاحبه");
+        status("تم تنزيل ملف ZIP يحتوي على " + names.length + " " + (kind === "pdf" ? "ملف PDF" : "صورة") + "، كل ملف باسم صاحبه");
         setBusy(false);
         return;
       }
       var nm = names[i];
       var zipRes = renderTo(c, nm);
-      status("جاري تجهيز الملف المضغوط… " + (i + 1) + "/" + names.length, true);
+      status("جارٍ تجهيز الملف المضغوط… " + (i + 1) + "/" + names.length, true);
       var mime = (kind === "pdf" || state.format === "jpg") ? "image/jpeg" : "image/png";
       var ext = kind === "pdf" ? "pdf" : (state.format === "jpg" ? "jpg" : "png");
       c.toBlob(function (blob) {
@@ -642,8 +710,8 @@
     bindText("teacher", "teacher");
     bindText("sigRole", "sigRole");
     bindText("qrCaption", "qrCaption");
-    bindText("qrSite", "qrSite");
-    bindText("qrUrl", "qrUrl");
+    bindText("qrSite", "qrSite", function () { state.qrSiteAuto = false; save(); });
+    bindText("qrUrl", "qrUrl", refreshQr);
     bindText("issuer", "issuer");
     bindSelect("fontSel", "font");
     bindSelect("fontTitle", "fontTitle");
@@ -745,8 +813,7 @@
     });
     var qrDel = $("qrDelete");
     if (qrDel) qrDel.addEventListener("click", function () {
-      state.qrData = ""; save();
-      loadImage(QR.src).then(function (i) { images.qr = i; renderSoon(); });
+      state.qrData = ""; save(); refreshQr();
     });
     pickFile($("sigFile"), 900, function (d) { setImage("sig", d, "sigData"); state.showSig = true; $("showSig").checked = true; });
 
@@ -777,6 +844,8 @@
       more.hidden = !more.hidden;
       btnAll.setAttribute("aria-expanded", more.hidden ? "false" : "true");
     });
+    var sp = $("btnSharePdf"); if (sp) sp.addEventListener("click", function () { shareCert("pdf"); });
+    var si = $("btnShareImg"); if (si) si.addEventListener("click", function () { shareCert("img"); });
     var bi = $("btnAllImg"); if (bi) bi.addEventListener("click", bulkImages);
     var bp = $("btnAllPdf"); if (bp) bp.addEventListener("click", bulkPdf);
     var bz = $("btnAllZip"); if (bz) bz.addEventListener("click", bulkZip);
@@ -876,7 +945,7 @@
       loadImage(state.medallionData).then(function (i) { images.medallion = i; }),
       loadImage(state.sealData).then(function (i) { images.seal = i; }),
       loadImage(state.sigData).then(function (i) { images.sig = i; }),
-      loadImage(state.qrData || QR.src).then(function (i) { images.qr = i; })
+      loadImage(state.qrData || makeQrDataUrl(normalizeUrl(state.qrUrl)) || QR.src).then(function (i) { images.qr = i; })
     ];
     Promise.all(jobs).then(function () {
       /* لا نرسم قبل ما الخطوط تجهز: القياس بخط بديل بيكسر تقسيم النص ويسبب تداخل */

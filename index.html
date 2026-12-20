@@ -66,7 +66,7 @@
       <h2 class="card-h" data-i18n="personT">٢. بيانات الشهادة</h2>
       <label class="lbl" for="names" data-i18n="nameLbl">اسم من أسلم</label>
       <textarea id="names" rows="3" data-i18n-ph="namePh" placeholder="مثال: محمد أحمد"></textarea>
-      <p class="note">اسم واحد في كل سطر. تكتب عشرة أسماء وتحمّل عشر شهادات مرة واحدة، وكل شهادة باسم صاحبها.</p>
+      <p class="note">اكتب اسمًا واحدًا في كل سطر. وإذا كتبت عشرة أسماء حمّلت عشر شهادات دفعة واحدة، وكل شهادة باسم صاحبها.</p>
       <div class="chips" id="nameChips" hidden></div>
       <label class="lbl mt10" data-i18n="genderLbl">الصيغة</label>
       <div class="seg" id="genderSeg" role="group">
@@ -77,7 +77,7 @@
       <input type="text" id="teacher" data-i18n-ph="teacherPh" placeholder="مثال: أ. محمد عبد الله">
       <label class="lbl mt10" for="sigRole" data-i18n="roleLbl">صفة الموقّع</label>
       <input type="text" id="sigRole" placeholder="الداعية">
-      <label class="switch mt12"><input type="checkbox" id="showTeacherLine" checked><span>إظهار سطر «على يد /» تحت اسم من أسلم</span></label>
+      <label class="switch mt12"><input type="checkbox" id="showTeacherLine" checked><span>إظهار سطر «على يد … بفضل الله عز وجل» تحت اسم من أسلم</span></label>
     </div>
 
     <div class="card">
@@ -233,7 +233,7 @@
           </div>
         </div>
       </div>
-      <p class="note">تختار التاريخ من التقويم، والهجري والميلادي مربوطين: تغيّر واحد يتغيّر التاني لوحده.</p>
+      <p class="note">اختر التاريخ من التقويم. والتاريخ الهجري والميلادي مرتبطان: تغيير أحدهما يغيّر الآخر تلقائيًا.</p>
       <button class="btn btn-soft btn-sm mt10" type="button" id="btnToday" data-i18n="todayBtn">تاريخ اليوم</button>
     </div>
 
@@ -247,16 +247,16 @@
           <input type="file" id="qrFile" accept="image/*" hidden>
         </div>
       </div>
-      <p class="note">تقدر تحط رمز QR بتاعك (رابط قناتك أو موقعك)، أو تقفل الخيار فيختفي الرمز من الشهادة.</p>
+      <p class="note">يُولَّد رمز QR تلقائيًا من الرابط المكتوب أدناه، ويمكنك رفع رمز خاص بك، أو إيقاف الرمز فيختفي من الشهادة.</p>
       <label class="lbl mt10" for="qrSize" data-i18n="qrSizeLbl">الحجم</label>
       <div class="range-row"><input type="range" id="qrSize" min="50" max="200" value="100"><span class="val" id="qrSizeVal">100%</span></div>
       <label class="lbl mt10" for="qrCaption" data-i18n="qrCaptionLbl">السطر تحت الرمز</label>
       <input type="text" id="qrCaption">
       <label class="lbl mt10" for="qrSite" data-i18n="qrSiteLbl">اسم الموقع تحت الرمز</label>
       <input type="text" id="qrSite" value="byenah.com">
-      <label class="lbl mt10" for="qrUrl">الرابط اللي يفتحه رمز QR (وقابل للضغط في PDF)</label>
+      <label class="lbl mt10" for="qrUrl">الرابط الذي يفتحه رمز QR (وقابل للضغط في ملف PDF)</label>
       <input type="text" id="qrUrl" value="https://byenah.com" inputmode="url" dir="ltr">
-      <p class="note">لو رفعت رمز QR بتاعك، حط هنا نفس الرابط اللي جواه عشان يبقى قابل للضغط في ملف PDF.</p>
+      <p class="note">يُولَّد الرمز من هذا الرابط مباشرة، وأي تغيير فيه يغيّر الرمز فورًا. وإذا رفعت رمزًا خاصًا بك فاكتب هنا الرابط نفسه ليكون قابلًا للضغط في ملف PDF.</p>
     </div>
   </section>
 
@@ -272,6 +272,8 @@
       <div class="dl-bar">
         <button class="dl-btn" type="button" id="btnImg">تحميل الشهادة صورة</button>
         <button class="dl-btn" type="button" id="btnPdf">تحميل الشهادة PDF</button>
+        <button class="dl-btn" type="button" id="btnSharePdf">مشاركة الشهادة PDF</button>
+        <button class="dl-btn" type="button" id="btnShareImg">مشاركة كصورة</button>
         <button class="dl-btn dl-all" type="button" id="btnAll" aria-expanded="false">
           <span>تحميل الكل</span><b id="allCount">1</b>
         </button>
@@ -302,6 +304,8 @@
 </footer>
 
 <script src="js/i18n.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/vendor/qrcode-utf8.js"></script>
 <script src="js/dates.js"></script>
 <script src="js/render.js"></script>
 <script src="js/pdf.js"></script>
