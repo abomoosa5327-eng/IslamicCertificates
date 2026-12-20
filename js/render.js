@@ -1611,6 +1611,7 @@
 
     /* 6) الشريط السفلي: رمز QR في الوسط والتاريخان على الجانبين */
     var qs = 88 * (o.qrScale || 1) * scale;
+    var qrBox = null;
     var qrBlockH = 0;
     if (o.showQR && o.images && o.images.qr) {
       qrBlockH = qs + (o.qrCaption ? 22 * scale : 0) + (o.qrSite ? 20 * scale : 0) + 6 * scale;
@@ -1737,6 +1738,13 @@
           ctx.fillText(o.qrSite, cx, ty);
         }
         ctx.restore();
+        /* صندوق الرمز + سطر الشرح: بيستخدم كمنطقة رابط قابل للضغط في PDF */
+        qrBox = {
+          x: qx - 6 * scale,
+          y: qy - 6 * scale,
+          w: qs + 12 * scale,
+          h: (ty + (o.qrSite ? 8 * scale : 4 * scale)) - (qy - 6 * scale)
+        };
       }
     }
 
@@ -1778,7 +1786,7 @@
     }
 
     var used = (bandTop + bandH) - top;
-    return { used: used, available: bottomLimit - top, contentEnd: contentY, footTop: footTop, warnings: warnings };
+    return { used: used, available: bottomLimit - top, contentEnd: contentY, footTop: footTop, warnings: warnings, qrBox: qrBox };
   }
 
   /* كاش لصورة الختم الملوّنة: كان يتعمل canvas جديد لكل شهادة في التوليد بالجملة */
@@ -1837,7 +1845,7 @@
     }
     out = paint(ctx, S.w, S.h, opts, chosen, false);
     if (out.contentEnd > out.footTop - 2) out.warnings.push('overflow');
-    return { scale: chosen, warnings: out.warnings.concat(result.warnings), used: out.used, available: out.available, offset: offset, gapExtra: gapExtra };
+    return { scale: chosen, warnings: out.warnings.concat(result.warnings), used: out.used, available: out.available, offset: offset, gapExtra: gapExtra, qrBox: out.qrBox || result.qrBox || null };
   }
 
   window.Cert = {

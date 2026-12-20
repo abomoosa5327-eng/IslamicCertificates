@@ -25,7 +25,7 @@
     showSig: true, sigData: "",
     showDates: true, dateISO: "", datesCustom: false,
     showTeacherLine: true,
-    showQR: true, qrScale: 1, qrCaption: "", qrSite: QR.site, qrData: "",
+    showQR: true, qrScale: 1, qrCaption: "", qrSite: QR.site, qrData: "", qrUrl: "https://byenah.com",
     showIssuer: false, issuer: "",
     showPattern: true, format: "png", zipKind: "img",
     badgeData: "", medallionData: ""
@@ -211,10 +211,12 @@
     };
   }
 
+  var lastRes = null;
   function renderPreview() {
     if (!canvas) return;
     try {
       var res = window.Cert.render(canvas, buildOptions());
+      lastRes = res;
       document.documentElement.setAttribute("data-fit", (res && res.warnings && res.warnings.length ? res.warnings.join(",") : "ok") + " s=" + (res && res.scale ? res.scale.toFixed(2) : "?"));
       canvas.style.outline = (res && res.warnings && res.warnings.indexOf("overflow") >= 0) ? "2px solid #e0a800" : "none";
     } catch (e) {
@@ -446,8 +448,10 @@
       if (b) b.disabled = v;
     });
   }
+  var lastBulkRes = null;
   function renderTo(cv, student) {
-    window.Cert.render(cv, buildOptions({ student: student }));
+    lastBulkRes = window.Cert.render(cv, buildOptions({ student: student }));
+    return lastBulkRes;
   }
   function exportImage() {
     if (busy) return;
@@ -458,11 +462,20 @@
       setBusy(false);
     }, "image/png", 0.95);
   }
+  function qrLink(res) {
+    if (!state.showQR || !images.qr) return null;
+    var box = res && res.qrBox;
+    if (!box) return null;
+    var url = String(state.qrUrl || "").trim();
+    if (!url) return null;
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    return { rect: box, url: url };
+  }
   function exportPdf() {
     if (busy) return;
     setBusy(true);
     toast(t("downloading"));
-    window.PdfLite.fromCanvas(canvas, state.orientation).then(function (blob) {
+    window.PdfLite.fromCanvas(canvas, state.orientation, qrLink(lastRes)).then(function (blob) {
       window.CertExport.download(blob, certFileName(currentName(), "pdf"));
       setBusy(false);
     }).catch(function () { setBusy(false); });
@@ -518,9 +531,10 @@
       var nm = names[i];
       renderTo(c, nm);
       status("جاري تجهيز PDF… " + (i + 1) + "/" + names.length, true);
+      var pageRes = lastBulkRes;
       c.toBlob(function (blob) {
         blob.arrayBuffer().then(function (ab) {
-          pages.push({ jpeg: new Uint8Array(ab), imgW: c.width, imgH: c.height });
+          pages.push({ jpeg: new Uint8Array(ab), imgW: c.width, imgH: c.height, link: qrLink(pageRes) });
           i++;
           next();
         });
@@ -547,14 +561,14 @@
         return;
       }
       var nm = names[i];
-      renderTo(c, nm);
+      var zipRes = renderTo(c, nm);
       status("جاري تجهيز الملف المضغوط… " + (i + 1) + "/" + names.length, true);
       var mime = (kind === "pdf" || state.format === "jpg") ? "image/jpeg" : "image/png";
       var ext = kind === "pdf" ? "pdf" : (state.format === "jpg" ? "jpg" : "png");
       c.toBlob(function (blob) {
         window.CertExport.blobBytes(blob).then(function (bytes) {
           if (kind === "pdf") {
-            return window.PdfLite.fromJpegs([{ jpeg: bytes, imgW: c.width, imgH: c.height }], state.orientation)
+            return window.PdfLite.fromJpegs([{ jpeg: bytes, imgW: c.width, imgH: c.height, link: qrLink(zipRes) }], state.orientation)
               .then(function (pdfBlob) { return window.CertExport.blobBytes(pdfBlob); });
           }
           return bytes;
@@ -629,6 +643,7 @@
     bindText("sigRole", "sigRole");
     bindText("qrCaption", "qrCaption");
     bindText("qrSite", "qrSite");
+    bindText("qrUrl", "qrUrl");
     bindText("issuer", "issuer");
     bindSelect("fontSel", "font");
     bindSelect("fontTitle", "fontTitle");
