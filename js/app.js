@@ -4,6 +4,10 @@
   var I = window.I18N;
   var D = window.CertDates;
   var LINKS = { youtube: "https://youtube.com/@dawahatech" };
+  /* رمز QR أسفل الشهادة — متغيّر واحد للتبديل:
+     لو المطلوب بقى رابط قناة «دعوة تك» بدل byenah: بدّل qrSrc لـ"assets/qr-dawatech.png" وqrSite لرابط القناة،
+     وسطر الشرح من i18n (caption) لكل لغة. */
+  var QR = { src: "assets/qr-byenah.png", site: "byenah.com" };
 
   var DEFAULTS = {
     lang: "ar", gender: "m", namesText: "", previewIdx: 0, teacher: "", sigRole: "",
@@ -21,7 +25,7 @@
     showSig: true, sigData: "",
     showDates: true, dateISO: "", datesCustom: false,
     showTeacherLine: true,
-    showQR: true, qrScale: 1, qrCaption: "", qrSite: "byenah.com",
+    showQR: true, qrScale: 1, qrCaption: "", qrSite: QR.site,
     showIssuer: false, issuer: "",
     showPattern: true, format: "png", zipKind: "img",
     badgeData: "", medallionData: ""
@@ -845,7 +849,7 @@
       loadImage(state.medallionData).then(function (i) { images.medallion = i; }),
       loadImage(state.sealData).then(function (i) { images.seal = i; }),
       loadImage(state.sigData).then(function (i) { images.sig = i; }),
-      loadImage("assets/qr-byenah.png").then(function (i) { images.qr = i; })
+      loadImage(QR.src).then(function (i) { images.qr = i; })
     ];
     Promise.all(jobs).then(function () {
       renderPreview();
