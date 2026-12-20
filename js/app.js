@@ -25,7 +25,7 @@
     showSig: true, sigData: "",
     showDates: true, dateISO: "", datesCustom: false,
     showTeacherLine: true,
-    showQR: true, qrScale: 1, qrCaption: "", qrSite: QR.site,
+    showQR: true, qrScale: 1, qrCaption: "", qrSite: QR.site, qrData: "",
     showIssuer: false, issuer: "",
     showPattern: true, format: "png", zipKind: "img",
     badgeData: "", medallionData: ""
@@ -222,6 +222,9 @@
     }
   }
   var renderSoon = debounce(renderPreview, 60);
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", function () { renderSoon(); });
+  }
 
   /* ---------- الواجهة ---------- */
   function applyLang() {
@@ -450,11 +453,10 @@
     if (busy) return;
     setBusy(true);
     toast(t("downloading"));
-    var type = state.format === "jpg" ? "image/jpeg" : "image/png";
     canvas.toBlob(function (blob) {
-      if (blob) window.CertExport.download(blob, certFileName(currentName(), state.format === "jpg" ? "jpg" : "png"));
+      if (blob) window.CertExport.download(blob, certFileName(currentName(), "png"));
       setBusy(false);
-    }, type, 0.95);
+    }, "image/png", 0.95);
   }
   function exportPdf() {
     if (busy) return;
@@ -632,7 +634,6 @@
     bindSelect("fontTitle", "fontTitle");
     bindSelect("fontBody", "fontBody");
     bindSelect("fontName", "fontName");
-    bindSelect("formatSel", "format");
     bindSelect("zipKind", "zipKind");
     bindSelect("badgeAlign", "badgeAlign");
     bindSelect("medallionAlign", "medallionAlign");
@@ -721,6 +722,17 @@
     pickFile($("badgeFile"), 1200, function (d) { setImage("badge", d, "badgeData"); });
     pickFile($("medallionFile"), 900, function (d) { setImage("medallion", d, "medallionData"); });
     pickFile($("sealFile"), 900, function (d) { setImage("seal", d, "sealData"); });
+    wireUpload("qrUploadBtn", "qrFile");
+    pickFile($("qrFile"), 600, function (d) {
+      state.qrData = d; state.showQR = true;
+      if ($("showQR")) $("showQR").checked = true;
+      setImage("qr", d, "qrData");
+    });
+    var qrDel = $("qrDelete");
+    if (qrDel) qrDel.addEventListener("click", function () {
+      state.qrData = ""; save();
+      loadImage(QR.src).then(function (i) { images.qr = i; renderSoon(); });
+    });
     pickFile($("sigFile"), 900, function (d) { setImage("sig", d, "sigData"); state.showSig = true; $("showSig").checked = true; });
 
     function delBtn(id, key, dataKey, flagId) {
@@ -849,12 +861,17 @@
       loadImage(state.medallionData).then(function (i) { images.medallion = i; }),
       loadImage(state.sealData).then(function (i) { images.seal = i; }),
       loadImage(state.sigData).then(function (i) { images.sig = i; }),
-      loadImage(QR.src).then(function (i) { images.qr = i; })
+      loadImage(state.qrData || QR.src).then(function (i) { images.qr = i; })
     ];
     Promise.all(jobs).then(function () {
-      renderPreview();
-      setTimeout(renderPreview, 300);
-      document.documentElement.classList.remove("booting");
+      /* لا نرسم قبل ما الخطوط تجهز: القياس بخط بديل بيكسر تقسيم النص ويسبب تداخل */
+      var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      fontsReady.then(function () {
+        renderPreview();
+        setTimeout(renderPreview, 250);
+        setTimeout(renderPreview, 900);
+        document.documentElement.classList.remove("booting");
+      });
     });
 
     var installBtn = $("btnInstall");

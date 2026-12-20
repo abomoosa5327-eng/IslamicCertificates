@@ -239,7 +239,15 @@
 
     <div class="card">
       <h2 class="card-h" data-i18n="qrT">٩. رمز الاستجابة السريعة</h2>
-      <label class="switch"><input type="checkbox" id="showQR" checked><span data-i18n="qrShow">إظهار الرمز أسفل الشهادة</span></label>
+      <div class="switch-row">
+        <label class="switch"><input type="checkbox" id="showQR" checked><span>إظهار رمز QR أسفل الشهادة</span></label>
+        <div class="mini-actions">
+          <button class="btn btn-soft btn-xs" type="button" id="qrUploadBtn">رفع رمز خاص</button>
+          <button class="btn btn-soft btn-xs" type="button" id="qrDelete">إرجاع رمز الموقع</button>
+          <input type="file" id="qrFile" accept="image/*" hidden>
+        </div>
+      </div>
+      <p class="note">تقدر تحط رمز QR بتاعك (رابط قناتك أو موقعك)، أو تقفل الخيار فيختفي الرمز من الشهادة.</p>
       <label class="lbl mt10" for="qrSize" data-i18n="qrSizeLbl">الحجم</label>
       <div class="range-row"><input type="range" id="qrSize" min="50" max="200" value="100"><span class="val" id="qrSizeVal">100%</span></div>
       <label class="lbl mt10" for="qrCaption" data-i18n="qrCaptionLbl">السطر تحت الرمز</label>
@@ -259,15 +267,11 @@
         <canvas id="preview" width="1754" height="1240"></canvas>
       </div>
       <div class="dl-bar">
-        <button class="dl-btn" type="button" id="btnImg" data-i18n="dlImg">صورة</button>
-        <button class="dl-btn" type="button" id="btnPdf" data-i18n="dlPdf">PDF</button>
+        <button class="dl-btn" type="button" id="btnImg">تحميل الشهادة صورة</button>
+        <button class="dl-btn" type="button" id="btnPdf">تحميل الشهادة PDF</button>
         <button class="dl-btn dl-all" type="button" id="btnAll" aria-expanded="false">
           <span>تحميل الكل</span><b id="allCount">1</b>
         </button>
-        <select id="formatSel" class="mini-sel" aria-label="صيغة الصورة">
-          <option value="png" data-i18n="png">PNG</option>
-          <option value="jpg" data-i18n="jpg">JPG</option>
-        </select>
       </div>
       <div class="dl-more" id="dlMore" hidden>
         <div class="dl-row">

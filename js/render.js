@@ -1261,7 +1261,32 @@
     ctx.beginPath();
     star(ctx, 0, r * 0.33, r * 0.055, r * 0.023, 5);
     ctx.fillStyle = hexA(ac, 0.85); ctx.fill();
-    sealLine(labels.l3, r * 0.50, Math.max(6, r * 0.145), '700', hexA(ink, 0.78));
+    /* السطر الثالث (اسم الداعية) ممكن يبقى طويل: يتقسم سطرين جوه الختم بدل ما يخرج عنه */
+    var l3txt = String(labels.l3 || '');
+    var l3size = Math.max(6, r * 0.135), l3max = r * 1.34, l3guard = 0;
+    ctx.font = '700 ' + Math.round(l3size) + 'px ' + sealFont;
+    while (ctx.measureText(l3txt).width > l3max * 1.6 && l3size > Math.max(5, r * 0.085) && l3guard++ < 40) {
+      l3size -= 0.4;
+      ctx.font = '700 ' + Math.round(l3size) + 'px ' + sealFont;
+    }
+    var l3words = l3txt.split(' '), l3lines = [], l3cur = '';
+    for (var w3 = 0; w3 < l3words.length; w3++) {
+      var cand3 = l3cur ? l3cur + ' ' + l3words[w3] : l3words[w3];
+      if (ctx.measureText(cand3).width <= l3max || !l3cur) l3cur = cand3;
+      else { l3lines.push(l3cur); l3cur = l3words[w3]; }
+    }
+    if (l3cur) l3lines.push(l3cur);
+    if (l3lines.length > 2) l3lines = [l3lines[0], l3lines.slice(1).join(' ')];
+    ctx.fillStyle = hexA(ink, 0.78);
+    for (var li3 = 0; li3 < l3lines.length; li3++) {
+      var l3s = l3size, g3 = 0;
+      ctx.font = '700 ' + Math.round(l3s) + 'px ' + sealFont;
+      while (ctx.measureText(l3lines[li3]).width > l3max && l3s > 5 && g3++ < 30) {
+        l3s -= 0.4;
+        ctx.font = '700 ' + Math.round(l3s) + 'px ' + sealFont;
+      }
+      ctx.fillText(l3lines[li3], 0, r * 0.46 + li3 * l3s * 1.12);
+    }
     ctx.restore();
   }
 
