@@ -64,9 +64,10 @@
 
     <div class="card">
       <h2 class="card-h" data-i18n="personT">٢. بيانات الشهادة</h2>
-      <label class="lbl" for="name" data-i18n="nameLbl">اسم من أسلم</label>
-      <input type="text" id="name" data-i18n-ph="namePh" placeholder="مثال: محمد أحمد">
-      <p class="note" data-i18n="nameNote">اتركه فارغًا لتُطبع الشهادة بنقاط تُكتب باليد.</p>
+      <label class="lbl" for="names" data-i18n="nameLbl">اسم من أسلم</label>
+      <textarea id="names" rows="3" data-i18n-ph="namePh" placeholder="مثال: محمد أحمد"></textarea>
+      <p class="note">اسم واحد في كل سطر. تكتب عشرة أسماء وتحمّل عشر شهادات مرة واحدة، وكل شهادة باسم صاحبها.</p>
+      <div class="chips" id="nameChips" hidden></div>
       <label class="lbl mt10" data-i18n="genderLbl">الصيغة</label>
       <div class="seg" id="genderSeg" role="group">
         <button type="button" class="seg-btn is-on" data-val="m" data-i18n="male">ذكر</button>
@@ -218,16 +219,21 @@
     <div class="card">
       <h2 class="card-h" data-i18n="dateT">٨. التاريخ</h2>
       <label class="switch"><input type="checkbox" id="showDates" checked><span data-i18n="showDatesLbl">إظهار التاريخ</span></label>
-      <div class="two mt10">
+      <div class="date-grid mt10">
         <div>
-          <label class="lbl" for="hijri" data-i18n="hijriLbl">التاريخ الهجري</label>
-          <input type="text" id="hijri">
+          <label class="lbl" for="gregDate" data-i18n="gregLbl">التاريخ الميلادي</label>
+          <input type="date" id="gregDate">
         </div>
         <div>
-          <label class="lbl" for="greg" data-i18n="gregLbl">التاريخ الميلادي</label>
-          <input type="text" id="greg">
+          <label class="lbl" data-i18n="hijriLbl">التاريخ الهجري</label>
+          <div class="hj-row">
+            <select id="hjD" aria-label="اليوم الهجري"></select>
+            <select id="hjM" aria-label="الشهر الهجري"></select>
+            <select id="hjY" aria-label="السنة الهجرية"></select>
+          </div>
         </div>
       </div>
+      <p class="note">تختار التاريخ من التقويم، والهجري والميلادي مربوطين: تغيّر واحد يتغيّر التاني لوحده.</p>
       <button class="btn btn-soft btn-sm mt10" type="button" id="btnToday" data-i18n="todayBtn">تاريخ اليوم</button>
     </div>
 
@@ -252,16 +258,27 @@
       <div class="canvas-wrap" id="canvasWrap">
         <canvas id="preview" width="1754" height="1240"></canvas>
       </div>
-      <div class="actions">
-        <button class="btn btn-primary" type="button" id="btnImg" data-i18n="dlImg">تحميل الشهادة صورة</button>
-        <button class="btn btn-gold" type="button" id="btnPdf" data-i18n="dlPdf">تحميل الشهادة PDF</button>
-      </div>
-      <div class="row between mt10">
-        <label class="lbl" for="formatSel" style="margin:0" data-i18n="fmtLbl">صيغة الصورة</label>
-        <select id="formatSel" style="max-width:220px">
-          <option value="png" data-i18n="png">PNG — أعلى جودة</option>
-          <option value="jpg" data-i18n="jpg">JPG — أصغر حجمًا</option>
+      <div class="dl-bar">
+        <button class="dl-btn" type="button" id="btnImg" data-i18n="dlImg">صورة</button>
+        <button class="dl-btn" type="button" id="btnPdf" data-i18n="dlPdf">PDF</button>
+        <button class="dl-btn dl-all" type="button" id="btnAll" aria-expanded="false">
+          <span>تحميل الكل</span><b id="allCount">1</b>
+        </button>
+        <select id="formatSel" class="mini-sel" aria-label="صيغة الصورة">
+          <option value="png" data-i18n="png">PNG</option>
+          <option value="jpg" data-i18n="jpg">JPG</option>
         </select>
+      </div>
+      <div class="dl-more" id="dlMore" hidden>
+        <div class="dl-row">
+          <button class="dl-btn sm" type="button" id="btnAllImg">تحميل الكل صور</button>
+          <button class="dl-btn sm" type="button" id="btnAllPdf">تحميل الكل PDF</button>
+          <button class="dl-btn sm" type="button" id="btnAllZip">تحميل الكل ZIP</button>
+          <select id="zipKind" class="mini-sel" aria-label="محتوى الملف المضغوط">
+            <option value="img">ZIP صور</option>
+            <option value="pdf">ZIP PDF</option>
+          </select>
+        </div>
       </div>
       <p class="note" id="statusNote" role="status" aria-live="polite"></p>
       <p class="note" data-i18n="savedNote">كل تعديل يُحفظ تلقائيًا على جهازك ويعود في كل شهادة بعدها.</p>
@@ -271,14 +288,17 @@
 
 <footer class="foot wrap">
   <span class="foot-line" data-i18n="offlineNote">يعمل بلا إنترنت بالكامل</span>
-  <a class="khatma" href="https://byenah.com" target="_blank" rel="noopener noreferrer">
-    <span class="khatma-txt">byenah.com</span>
+  <a class="yt-link" id="ytLink" href="https://youtube.com/@dawahatech" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.6-.46-5.32a2.78 2.78 0 0 0-1.95-1.96C18.87 4.25 12 4.25 12 4.25s-6.87 0-8.59.47A2.78 2.78 0 0 0 1.46 6.7C1 8.4 1 12 1 12s0 3.6.46 5.3a2.78 2.78 0 0 0 1.95 1.96c1.72.47 8.59.47 8.59.47s6.87 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95C23 15.6 23 12 23 12ZM9.75 15.5v-7l6 3.5-6 3.5Z"/></svg>
+    <span>قناة «دعوة تك» على يوتيوب</span>
   </a>
 </footer>
 
 <script src="js/i18n.js"></script>
+<script src="js/dates.js"></script>
 <script src="js/render.js"></script>
 <script src="js/pdf.js"></script>
+<script src="js/export.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

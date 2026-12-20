@@ -329,3 +329,40 @@ body.shot .canvas-wrap canvas{max-width:none;width:auto;height:auto;border-radiu
 .picker-item:hover{background:#eef4fb}
 .picker-item[aria-selected="true"]{background:var(--gold-soft);color:var(--blue-900)}
 .picker-item .pi-code{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.06em}
+
+/* ---------- تحميل مضغوط + تحميل جماعي ---------- */
+.dl-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.dl-btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:.82rem;font-weight:700;color:var(--blue-800);background:#eef4fb;border:1px solid #d8e5f4;border-radius:10px;padding:7px 12px;cursor:pointer;line-height:1.2;min-height:34px;transition:background .15s,box-shadow .15s}
+.dl-btn:hover{background:#e1edfb}
+.dl-btn:disabled{opacity:.55;cursor:not-allowed}
+.dl-btn.dl-all{background:linear-gradient(135deg,#0b2350,#123a78 55%,#2f7fd1);color:#fff;border:0;box-shadow:0 6px 16px rgba(18,58,120,.22)}
+.dl-btn.dl-all b{background:rgba(255,255,255,.24);border-radius:999px;padding:0 7px;font-size:.72rem;min-width:19px;text-align:center;line-height:1.5}
+.dl-btn.dl-all.is-many{background:linear-gradient(135deg,#8a6a2f,#c9a25c 60%,#e6c988);color:#2a1f07;box-shadow:0 6px 16px rgba(201,162,92,.3)}
+.dl-btn.sm{font-size:.76rem;padding:6px 10px;min-height:30px}
+.dl-more{margin-top:8px;background:#f7fbff;border:1px dashed #d3e3f5;border-radius:12px;padding:8px}
+.dl-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini-sel{font-family:inherit;font-size:.76rem;font-weight:700;padding:6px 8px;border-radius:9px;border:1px solid #d8e5f4;background:#fff;color:var(--ink-2);max-width:150px;width:auto}
+.rng-reset{border:0;background:#eef4fb;color:var(--blue-800);border-radius:8px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:.95rem;flex:0 0 auto;padding:0}
+.rng-reset:hover{background:#dcebfa}
+
+/* ---------- الأسماء المتعددة ---------- */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;max-height:104px;overflow:auto;padding:2px}
+.chips .chip{cursor:pointer;font-family:inherit;border:1px solid #d8e5f4;background:#eef4fb;color:var(--blue-800);border-radius:999px;padding:5px 11px;font-size:.76rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips .chip.is-on{background:var(--blue-700);color:#fff;border-color:var(--blue-700)}
+
+/* ---------- التاريخ ---------- */
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hj-row{display:grid;grid-template-columns:62px minmax(0,1fr) 78px;gap:6px}
+.hj-row select{min-width:0;padding:9px 6px;font-size:.9rem}
+input[type=date]{width:100%;font-family:inherit;font-size:.95rem;color:var(--ink);background:#fbfdff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;outline:none}
+input[type=date]:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(20,119,196,.13)}
+@media(max-width:560px){.date-grid{grid-template-columns:1fr}}
+
+/* ---------- معاينات الإطارات ---------- */
+.fr canvas{border-radius:6px;box-shadow:inset 0 0 0 1px #eef2f8}
+.fr span{display:block;font-size:.64rem;margin-top:3px;line-height:1.2}
+
+/* ---------- رابط يوتيوب في الفوتر ---------- */
+.yt-link{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 16px;border-radius:999px;border:1px solid #f0c9c9;background:linear-gradient(180deg,#fff,#fff6f5);color:#b3261e;font-size:.82rem;font-weight:800;text-decoration:none;transition:box-shadow .15s,transform .15s,border-color .15s}
+.yt-link:hover{box-shadow:0 10px 22px rgba(179,38,30,.16);transform:translateY(-1px);border-color:#e8b3b0}
+.yt-link svg{color:#e53935;flex:0 0 auto}

@@ -1,12 +1,14 @@
 /* عمل بلا إنترنت بالكامل: تخزين مسبق لكل ملفات الموقع */
-var VERSION = "islamcert-v4";
+var VERSION = "islamcert-v5";
 var ASSETS = [
   "./",
   "index.html",
   "css/styles.css",
   "js/i18n.js",
+  "js/dates.js",
   "js/render.js",
   "js/pdf.js",
+  "js/export.js",
   "js/app.js",
   "manifest.webmanifest",
   "assets/qr-byenah.png",

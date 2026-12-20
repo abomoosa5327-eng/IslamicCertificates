@@ -1,10 +1,12 @@
-/* شهادة إشهار الإسلام — إعدادات محفوظة، معاينة حية، تصدير صورة وPDF */
+/* شهادة إشهار الإسلام — إعدادات محفوظة، معاينة حية، أسماء متعددة، تصدير صورة وPDF وZIP */
 (function () {
   var STORE_KEY = "islamcert.v1";
   var I = window.I18N;
+  var D = window.CertDates;
+  var LINKS = { youtube: "https://youtube.com/@dawahatech" };
 
   var DEFAULTS = {
-    lang: "ar", gender: "m", name: "", teacher: "", sigRole: "",
+    lang: "ar", gender: "m", namesText: "", previewIdx: 0, teacher: "", sigRole: "",
     orientation: "landscape",
     theme: "royal", frame: "ornate", font: "cairo",
     fontTitle: "", fontBody: "", fontName: "",
@@ -17,11 +19,11 @@
     showSeal: true, sealStyle: "classic", sealScale: 1, sealColor: "", sealData: "",
     sealL1: "", sealL2: "", sealL3: "",
     showSig: true, sigData: "",
-    showDates: true, hijri: "", greg: "", datesCustom: false,
+    showDates: true, dateISO: "", datesCustom: false,
     showTeacherLine: true,
     showQR: true, qrScale: 1, qrCaption: "", qrSite: "byenah.com",
     showIssuer: false, issuer: "",
-    showPattern: true, format: "png",
+    showPattern: true, format: "png", zipKind: "img",
     badgeData: "", medallionData: ""
   };
 
@@ -46,6 +48,7 @@
       if (!raw) return;
       var obj = JSON.parse(raw);
       for (var k in DEFAULTS) if (obj[k] !== undefined) state[k] = obj[k];
+      if (obj.namesText === undefined && obj.name) state.namesText = obj.name;
     } catch (e) { }
   }
   function debounce(fn, ms) {
@@ -85,37 +88,92 @@
     input.addEventListener("change", function () {
       var f = input.files && input.files[0];
       if (!f) return;
-      if (f.size > 12 * 1024 * 1024) { toast(t("upload")); input.value = ""; return; }
+      if (f.size > 12 * 1024 * 1024) { toast("الملف كبير — الحد ١٢ ميجا"); input.value = ""; return; }
       fileToDataURL(f, maxSide || 900, function (data) { onData(data); input.value = ""; });
     });
   }
 
-  /* ---------- التاريخ ---------- */
-  function hijriToday(lang) {
-    try {
-      var loc = lang === "ar" ? "ar-SA-u-ca-islamic-umalqura" : lang + "-u-ca-islamic-umalqura";
-      return new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric" }).format(new Date());
-    } catch (e) {
-      try { return new Intl.DateTimeFormat("en-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(new Date()); } catch (e2) { return ""; }
-    }
+  /* ---------- الأسماء ---------- */
+  function parseNames() {
+    return String(state.namesText || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return !!s; });
   }
-  function gregToday(lang) {
-    try {
-      var loc = lang === "ar" ? "ar-EG" : lang;
-      return new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric" }).format(new Date());
-    } catch (e) { return new Date().toISOString().slice(0, 10); }
+  function currentName() {
+    var n = parseNames();
+    if (!n.length) return "";
+    var i = Math.min(state.previewIdx || 0, n.length - 1);
+    return n[i];
+  }
+  function clampPreview() {
+    var n = parseNames().length;
+    if (!n) { state.previewIdx = 0; return; }
+    if (state.previewIdx > n - 1) state.previewIdx = n - 1;
+    if (state.previewIdx < 0) state.previewIdx = 0;
+  }
+
+  /* ---------- التاريخ ---------- */
+  function dateStrings() {
+    var iso = state.dateISO || D.todayISO();
+    return { hijri: D.fmtHijri(iso, state.lang), greg: D.fmtGreg(iso, state.lang) };
   }
   function refreshDates(force) {
-    if (force || !state.hijri) state.hijri = hijriToday(state.lang);
-    if (force || !state.greg) state.greg = gregToday(state.lang);
-    if ($("hijri")) $("hijri").value = state.hijri;
-    if ($("greg")) $("greg").value = state.greg;
+    if (force || !state.dateISO) state.dateISO = D.todayISO();
+    syncDateInputs();
+  }
+  function syncDateInputs() {
+    var iso = state.dateISO || D.todayISO();
+    var g = $("gregDate");
+    if (g) g.value = iso;
+    var h = D.gregToHijri(iso);
+    if (!h) return;
+    var dSel = $("hjD"), mSel = $("hjM"), ySel = $("hjY");
+    if (ySel) ySel.value = String(h.y);
+    if (mSel) mSel.value = String(h.m);
+    if (dSel) {
+      fillDays(h.y, h.m);
+      dSel.value = String(h.d);
+    }
+  }
+  function fillDays(y, m) {
+    var dSel = $("hjD");
+    if (!dSel) return;
+    var len = D.hijriMonthLength(y, m);
+    if (dSel.options.length === len) return;
+    var cur = dSel.value;
+    dSel.innerHTML = "";
+    for (var i = 1; i <= len; i++) {
+      var o = document.createElement("option");
+      o.value = String(i); o.textContent = String(i);
+      dSel.appendChild(o);
+    }
+    if (cur && +cur <= len) dSel.value = cur;
+  }
+  function buildHijriPickers() {
+    var mSel = $("hjM"), ySel = $("hjY");
+    if (mSel) {
+      mSel.innerHTML = "";
+      D.HIJRI_MONTHS_AR.forEach(function (name, i) {
+        var o = document.createElement("option");
+        o.value = String(i + 1); o.textContent = name;
+        mSel.appendChild(o);
+      });
+    }
+    if (ySel) {
+      ySel.innerHTML = "";
+      var now = D.gregToHijri(D.todayISO()) || { y: 1447 };
+      for (var y = now.y - 8; y <= now.y + 6; y++) {
+        var oy = document.createElement("option");
+        oy.value = String(y); oy.textContent = String(y);
+        ySel.appendChild(oy);
+      }
+    }
   }
 
   /* ---------- خيارات الرسم ---------- */
-  function buildOptions() {
+  function buildOptions(over) {
+    over = over || {};
     var cert = I.cert(state.lang, state.gender);
     var dir = I.dir(state.lang);
+    var ds = dateStrings();
     var sealDef = (window.Cert.SEAL_LABELS[state.lang] || window.Cert.SEAL_LABELS.ar);
     var dateLabels = state.lang === "ar"
       ? { hijri: "التاريخ الهجري", greg: "التاريخ الميلادي" }
@@ -127,7 +185,7 @@
       lineGap: state.lineGap, titleColor: state.titleColor || "", bodyColor: state.bodyColor || "",
       showPattern: state.showPattern,
       title: cert.title, p1: cert.p1, p2: cert.p2, p3: cert.p3, p4: cert.p4, p5: cert.p5,
-      student: state.name,
+      student: over.student !== undefined ? over.student : currentName(),
       showBadge: state.showBadge, badgeStyle: state.badgeStyle, badgeColor: state.badgeColor,
       badgeScale: state.badgeScale, badgeAlign: state.badgeAlign, badgeOffset: state.badgeOffset,
       showMedallion: state.showMedallion, medallionStyle: state.medallionStyle, medallionScale: state.medallionScale,
@@ -140,8 +198,8 @@
       sealLabels: { l1: state.sealL1 || sealDef.l1, l2: state.sealL2 || sealDef.l2, l3: state.sealL3 || state.teacher || sealDef.l3 },
       showSig: state.showSig, teacher: state.teacher,
       sigRole: state.sigRole || t("roleDefault"),
-      showDates: state.showDates, hijri: state.hijri, greg: state.greg, dateLabels: dateLabels,
-      showTeacherLine: state.showTeacherLine, teacherLine: cert.p1b,
+      showDates: state.showDates, hijri: ds.hijri, greg: ds.greg, dateLabels: dateLabels,
+      showTeacherLine: state.showTeacherLine, teacherLine: cert.p1b, teacherSuffix: cert.p1c || "",
       showQR: state.showQR && !!images.qr, qrScale: state.qrScale,
       qrCaption: state.qrCaption || cert.caption, qrSite: state.qrSite,
       showIssuer: state.showIssuer, issuer: state.issuer,
@@ -154,18 +212,14 @@
     try {
       var res = window.Cert.render(canvas, buildOptions());
       document.documentElement.setAttribute("data-fit", (res && res.warnings && res.warnings.length ? res.warnings.join(",") : "ok") + " s=" + (res && res.scale ? res.scale.toFixed(2) : "?"));
-      if (res && res.warnings && res.warnings.indexOf("overflow") >= 0) {
-        canvas.style.outline = "2px solid #e0a800";
-      } else {
-        canvas.style.outline = "none";
-      }
+      canvas.style.outline = (res && res.warnings && res.warnings.indexOf("overflow") >= 0) ? "2px solid #e0a800" : "none";
     } catch (e) {
       console.error(e);
     }
   }
   var renderSoon = debounce(renderPreview, 60);
 
-  /* ---------- اللغة والواجهة ---------- */
+  /* ---------- الواجهة ---------- */
   function applyLang() {
     document.documentElement.lang = "ar";
     document.documentElement.dir = "rtl";
@@ -178,13 +232,13 @@
     renderSoon();
   }
 
-  /* ---------- شبكات الأشكال ---------- */
-  function thumb(w, h, draw) {
+  /* ---------- شبكات الأشكال (معاينات من نفس دالة الرسم) ---------- */
+  function frameThumb(id, w, h) {
     var c = document.createElement("canvas");
     c.width = w; c.height = h;
     var x = c.getContext("2d");
-    x.clearRect(0, 0, w, h);
-    draw(x, w, h);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
+    window.Cert.drawFrame(x, w, h, window.Cert.themeOf(state.theme), id);
     return c;
   }
   function buildThemeGrid() {
@@ -198,7 +252,7 @@
       b.style.background = "linear-gradient(135deg," + th.ink + " 0 58%," + th.accent + " 58% 100%)";
       b.title = th.name;
       b.setAttribute("aria-label", th.name);
-      b.addEventListener("click", function () { state.theme = th.id; save(); buildThemeGrid(); renderSoon(); });
+      b.addEventListener("click", function () { state.theme = th.id; save(); buildThemeGrid(); buildFrameGrid(); buildBadgeGrid(); buildSealGrid(); renderSoon(); });
       host.appendChild(b);
     });
   }
@@ -206,25 +260,16 @@
     var host = $("frameGrid");
     if (!host) return;
     host.innerHTML = "";
-    var th = window.Cert.themeOf(state.theme);
     window.Cert.FRAMES.forEach(function (f) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "fr" + (state.frame === f.id ? " is-on" : "");
       b.title = f.name;
-      var c = thumb(96, 66, function (x, w, h) {
-        x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
-        x.strokeStyle = th.ink; x.lineWidth = 2;
-        x.strokeRect(4, 4, w - 8, h - 8);
-        if (f.id === "double") { x.lineWidth = 1; x.strokeRect(8, 8, w - 16, h - 16); }
-        if (f.id === "ornate") { x.lineWidth = 1; x.strokeRect(9, 9, w - 18, h - 18); x.fillStyle = th.accent; x.fillRect(4, 4, 10, 10); x.fillRect(w - 14, 4, 10, 10); x.fillRect(4, h - 14, 10, 10); x.fillRect(w - 14, h - 14, 10, 10); }
-        if (f.id === "ribbon") { x.fillStyle = th.ink; x.fillRect(4, 4, w - 8, 12); }
-        if (f.id === "geometric") { x.strokeStyle = th.accent; x.lineWidth = 1.5; for (var i = 0; i < 4; i++) { x.beginPath(); x.moveTo(10 + i * 20, 4); x.lineTo(4, 10 + i * 20); x.stroke(); } }
-        if (f.id === "minimal") { x.strokeStyle = th.accent; x.lineWidth = 2; x.beginPath(); x.moveTo(6, h - 8); x.lineTo(w - 6, h - 8); x.stroke(); }
-        if (f.id === "elegant") { x.strokeStyle = th.accent; x.lineWidth = 1.4; x.beginPath(); x.arc(0, 0, 26, 0, Math.PI / 2); x.stroke(); x.beginPath(); x.arc(w, h, 26, Math.PI, Math.PI * 1.5); x.stroke(); }
-        if (f.id === "royal") { x.strokeStyle = th.accent; x.lineWidth = 2; x.strokeRect(7, 7, w - 14, h - 14); x.fillStyle = th.ink; x.fillRect(4, 4, w - 8, 5); x.fillRect(4, h - 9, w - 8, 5); }
-      });
-      b.appendChild(c);
+      b.setAttribute("aria-label", f.name);
+      b.appendChild(frameThumb(f.id, 240, 170));
+      var sp = document.createElement("span");
+      sp.textContent = f.name;
+      b.appendChild(sp);
       b.addEventListener("click", function () { state.frame = f.id; save(); buildFrameGrid(); renderSoon(); });
       host.appendChild(b);
     });
@@ -240,10 +285,11 @@
       b.type = "button";
       b.className = "fr" + (state.badgeStyle === b0.id ? " is-on" : "");
       b.title = b0.name;
-      var c = thumb(104, 60, function (x, w, h) {
-        x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
-        window.Cert.drawBadge(x, w / 2, h / 2, w - 14, h - 16, th, b0.id, "شهادة", fam, 0.5, "");
-      });
+      var c = document.createElement("canvas");
+      c.width = 208; c.height = 120;
+      var x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, 208, 120);
+      window.Cert.drawBadge(x, 104, 60, 180, 84, th, b0.id, "شهادة", fam, 1, "");
       b.appendChild(c);
       b.addEventListener("click", function () { state.badgeStyle = b0.id; save(); buildBadgeGrid(); renderSoon(); });
       host.appendChild(b);
@@ -260,10 +306,11 @@
       b.type = "button";
       b.className = "fr" + (state.medallionStyle === m.id ? " is-on" : "");
       b.title = m.name;
-      var c = thumb(80, 70, function (x, w, h) {
-        x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
-        window.Cert.drawMedallion(x, w / 2, h / 2, 56, 56, th, m.id, { l1: "شهادة", l2: "إسلام" }, fam, 0.42, "");
-      });
+      var c = document.createElement("canvas");
+      c.width = 160; c.height = 140;
+      var x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, 160, 140);
+      window.Cert.drawMedallion(x, 80, 70, 112, 112, th, m.id, { l1: "شهادة", l2: "إسلام" }, fam, 0.42, "");
       b.appendChild(c);
       b.addEventListener("click", function () { state.medallionStyle = m.id; save(); buildMedallionGrid(); renderSoon(); });
       host.appendChild(b);
@@ -280,23 +327,30 @@
       b.type = "button";
       b.className = "fr" + (state.sealStyle === s.id ? " is-on" : "");
       b.title = s.name;
-      var c = thumb(80, 80, function (x, w, h) {
-        x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
-        window.Cert.drawSeal(x, w / 2, h / 2, 30, th, s.id, { l1: "شهادة", l2: "إسلام", l3: "معتمدة" }, fam);
-      });
+      var c = document.createElement("canvas");
+      c.width = 160; c.height = 160;
+      var x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, 160, 160);
+      window.Cert.drawSeal(x, 80, 80, 60, th, s.id, { l1: "شهادة", l2: "إسلام", l3: "معتمدة" }, fam);
       b.appendChild(c);
       b.addEventListener("click", function () { state.sealStyle = s.id; save(); buildSealGrid(); renderSoon(); });
       host.appendChild(b);
     });
   }
 
-  /* ---------- ربط عناصر التحكم ---------- */
+  /* ---------- أدوات ---------- */
   function toast(msg) {
     var el = $("statusNote");
     if (!el) return;
     el.textContent = msg;
     clearTimeout(toast._h);
-    toast._h = setTimeout(function () { el.textContent = ""; }, 2200);
+    if (!toast._hold) toast._h = setTimeout(function () { el.textContent = ""; }, 2600);
+  }
+  function status(msg, hold) {
+    var el = $("statusNote");
+    if (!el) return;
+    el.textContent = msg || "";
+    if (!hold) toast(msg);
   }
   function bindCheck(id, key, after) {
     var el = $(id);
@@ -320,6 +374,23 @@
       if (out) out.textContent = el.value + "%";
       save(); if (after) after(); renderSoon();
     });
+    /* زر إرجاع موحّد لكل المقاسات — نفس الشكل في كل الخيارات */
+    var row = el.parentNode;
+    if (row && !row.querySelector(".rng-reset")) {
+      var rs = document.createElement("button");
+      rs.type = "button";
+      rs.className = "rng-reset";
+      rs.title = "إرجاع للمقاس الأصلي";
+      rs.setAttribute("aria-label", "إرجاع للمقاس الأصلي");
+      rs.textContent = "↺";
+      rs.addEventListener("click", function () {
+        state[key] = DEFAULTS[key];
+        el.value = Math.round((DEFAULTS[key] || 1) * div);
+        if (out) out.textContent = el.value + "%";
+        save(); if (after) after(); renderSoon();
+      });
+      row.appendChild(rs);
+    }
   }
   function bindColor(id, key) {
     var el = $(id);
@@ -349,56 +420,179 @@
     el.value = state[key] || "";
     el.addEventListener("change", function () { state[key] = el.value; save(); if (after) after(); renderSoon(); });
   }
-
   function setImage(key, data, imgKey) {
     state[imgKey] = data || "";
     save();
-    loadImage(data).then(function (img) {
-      images[key] = img;
-      renderSoon();
-    });
+    loadImage(data).then(function (img) { images[key] = img; renderSoon(); });
   }
 
-  function exportCanvas(type, quality) {
-    return new Promise(function (res) {
-      canvas.toBlob(function (b) { res(b); }, type, quality);
+  /* ---------- التصدير ---------- */
+  function safeName(s) { return window.CertExport.safeName(s); }
+  function certFileName(name, ext) {
+    var n = safeName(name);
+    return (n ? "شهادة " + n : "شهادة") + "." + ext;
+  }
+  function setBusy(v) {
+    busy = v;
+    ["btnImg", "btnPdf", "btnAllImg", "btnAllPdf", "btnAllZip"].forEach(function (id) {
+      var b = $(id);
+      if (b) b.disabled = v;
     });
   }
-  function download(blob, filename) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url; a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
-  }
-  function safeName(s) {
-    return String(s || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
-  }
-  function fileBase() {
-    var n = safeName(state.name) || "certificate";
-    return "islam-" + state.lang + "-" + state.gender + "-" + n;
+  function renderTo(cv, student) {
+    window.Cert.render(cv, buildOptions({ student: student }));
   }
   function exportImage() {
     if (busy) return;
-    busy = true;
+    setBusy(true);
     toast(t("downloading"));
     var type = state.format === "jpg" ? "image/jpeg" : "image/png";
-    exportCanvas(type, 0.95).then(function (blob) {
-      if (blob) download(blob, fileBase() + (state.format === "jpg" ? ".jpg" : ".png"));
-      busy = false;
-    });
+    canvas.toBlob(function (blob) {
+      if (blob) window.CertExport.download(blob, certFileName(currentName(), state.format === "jpg" ? "jpg" : "png"));
+      setBusy(false);
+    }, type, 0.95);
   }
   function exportPdf() {
     if (busy) return;
-    busy = true;
+    setBusy(true);
     toast(t("downloading"));
     window.PdfLite.fromCanvas(canvas, state.orientation).then(function (blob) {
-      download(blob, fileBase() + ".pdf");
-      busy = false;
-    }).catch(function () { busy = false; });
+      window.CertExport.download(blob, certFileName(currentName(), "pdf"));
+      setBusy(false);
+    }).catch(function () { setBusy(false); });
   }
 
+  /* ---------- التحميل الجماعي ---------- */
+  function bulkCanvas() {
+    var c = document.createElement("canvas");
+    return c;
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function bulkImages() {
+    var names = parseNames();
+    if (!names.length) { toast("اكتب اسمًا واحدًا على الأقل"); return; }
+    var c = bulkCanvas();
+    var ext = state.format === "jpg" ? "jpg" : "png";
+    var type = state.format === "jpg" ? "image/jpeg" : "image/png";
+    var i = 0;
+    setBusy(true);
+    status("جاري تجهيز الصور… ٠/" + names.length, true);
+    function next() {
+      if (i >= names.length) { status("تم تنزيل " + names.length + " صورة، كل واحدة باسم صاحبها"); setBusy(false); return; }
+      var nm = names[i];
+      renderTo(c, nm);
+      status("جاري تجهيز الصور… " + (i + 1) + "/" + names.length, true);
+      c.toBlob(function (blob) {
+        if (blob) window.CertExport.download(blob, certFileName(nm, ext));
+        i++;
+        setTimeout(next, 420);
+      }, type, 0.95);
+    }
+    next();
+  }
+
+  function bulkPdf() {
+    var names = parseNames();
+    if (!names.length) { toast("اكتب اسمًا واحدًا على الأقل"); return; }
+    var c = bulkCanvas();
+    var pages = [];
+    var i = 0;
+    setBusy(true);
+    status("جاري تجهيز PDF… ٠/" + names.length, true);
+    function next() {
+      if (i >= names.length) {
+        window.PdfLite.fromJpegs(pages, state.orientation).then(function (blob) {
+          window.CertExport.download(blob, "شهادات-" + names.length + ".pdf");
+          status("تم تنزيل ملف PDF فيه " + names.length + " شهادة، كل شهادة باسم صاحبها");
+          setBusy(false);
+        }).catch(function () { setBusy(false); });
+        return;
+      }
+      var nm = names[i];
+      renderTo(c, nm);
+      status("جاري تجهيز PDF… " + (i + 1) + "/" + names.length, true);
+      c.toBlob(function (blob) {
+        blob.arrayBuffer().then(function (ab) {
+          pages.push({ jpeg: new Uint8Array(ab), imgW: c.width, imgH: c.height });
+          i++;
+          next();
+        });
+      }, "image/jpeg", 0.92);
+    }
+    next();
+  }
+
+  function bulkZip() {
+    var names = parseNames();
+    if (!names.length) { toast("اكتب اسمًا واحدًا على الأقل"); return; }
+    var kind = state.zipKind === "pdf" ? "pdf" : "img";
+    var c = bulkCanvas();
+    var entries = [];
+    var i = 0;
+    setBusy(true);
+    status("جاري تجهيز الملف المضغوط… ٠/" + names.length, true);
+    function next() {
+      if (i >= names.length) {
+        var zipBlob = window.CertExport.zip(entries);
+        window.CertExport.download(zipBlob, "شهادات-" + names.length + (kind === "pdf" ? "-pdf" : "") + ".zip");
+        status("تم تنزيل ملف ZIP فيه " + names.length + " " + (kind === "pdf" ? "ملف PDF" : "صورة") + "، كل ملف باسم صاحبه");
+        setBusy(false);
+        return;
+      }
+      var nm = names[i];
+      renderTo(c, nm);
+      status("جاري تجهيز الملف المضغوط… " + (i + 1) + "/" + names.length, true);
+      var mime = (kind === "pdf" || state.format === "jpg") ? "image/jpeg" : "image/png";
+      var ext = kind === "pdf" ? "pdf" : (state.format === "jpg" ? "jpg" : "png");
+      c.toBlob(function (blob) {
+        window.CertExport.blobBytes(blob).then(function (bytes) {
+          if (kind === "pdf") {
+            return window.PdfLite.fromJpegs([{ jpeg: bytes, imgW: c.width, imgH: c.height }], state.orientation)
+              .then(function (pdfBlob) { return window.CertExport.blobBytes(pdfBlob); });
+          }
+          return bytes;
+        }).then(function (data) {
+          entries.push({ name: certFileName(nm, ext), data: data });
+          i++;
+          next();
+        });
+      }, mime, 0.95);
+    }
+    next();
+  }
+
+  /* ---------- واجهة الأسماء المتعددة ---------- */
+  function buildNamesUI() {
+    var chips = $("nameChips");
+    var names = parseNames();
+    clampPreview();
+    if (chips) {
+      if (names.length > 1) {
+        chips.hidden = false;
+        chips.innerHTML = "";
+        names.forEach(function (nm, idx) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (idx === state.previewIdx ? " is-on" : "");
+          b.textContent = nm;
+          b.addEventListener("click", function () {
+            state.previewIdx = idx; save(); buildNamesUI(); renderPreview();
+          });
+          chips.appendChild(b);
+        });
+      } else {
+        chips.hidden = true;
+        chips.innerHTML = "";
+      }
+    }
+    var cnt = $("allCount");
+    if (cnt) cnt.textContent = String(Math.max(1, names.length));
+    var all = $("btnAll");
+    if (all) all.classList.toggle("is-many", names.length > 1);
+  }
+
+  /* ---------- ربط عناصر التحكم ---------- */
   function wireUpload(btnId, inputId) {
     var b = $(btnId), i = $(inputId);
     if (b && i) b.addEventListener("click", function () { i.click(); });
@@ -412,13 +606,21 @@
     wireUpload("medallionUploadBtn", "medallionFile");
     wireUpload("sealUploadBtn", "sealFile");
     wireUpload("sigUploadBtn", "sigFile");
-    bindSeg("genderSeg", "gender", function () { refreshDates(false); });
+
+    bindSeg("genderSeg", "gender");
     bindSeg("orientSeg", "orientation");
-    bindText("name", "name");
+
+    var nm = $("names");
+    if (nm) {
+      nm.value = state.namesText || "";
+      nm.addEventListener("input", function () {
+        state.namesText = nm.value;
+        state.previewIdx = 0;
+        save(); buildNamesUI(); renderSoon();
+      });
+    }
     bindText("teacher", "teacher");
     bindText("sigRole", "sigRole");
-    bindText("hijri", "hijri", function () { state.datesCustom = true; });
-    bindText("greg", "greg", function () { state.datesCustom = true; });
     bindText("qrCaption", "qrCaption");
     bindText("qrSite", "qrSite");
     bindText("issuer", "issuer");
@@ -427,6 +629,7 @@
     bindSelect("fontBody", "fontBody");
     bindSelect("fontName", "fontName");
     bindSelect("formatSel", "format");
+    bindSelect("zipKind", "zipKind");
     bindSelect("badgeAlign", "badgeAlign");
     bindSelect("medallionAlign", "medallionAlign");
 
@@ -438,6 +641,7 @@
     bindRange("logoLeftSize", "logoLeftScale", 100);
     bindRange("sealSize", "sealScale", 100);
     bindRange("qrSize", "qrScale", 100);
+
     var bo = $("badgeOffset");
     if (bo) {
       bo.value = state.badgeOffset || 0;
@@ -472,6 +676,41 @@
     bindText("sealL2", "sealL2");
     bindText("sealL3", "sealL3");
 
+    /* التاريخ: منتقي ميلادي + منتقي هجري مربوطين */
+    var gd = $("gregDate");
+    if (gd) {
+      gd.addEventListener("change", function () {
+        if (!gd.value) return;
+        state.dateISO = gd.value;
+        state.datesCustom = true;
+        save(); syncDateInputs(); renderSoon();
+      });
+    }
+    ["hjD", "hjM", "hjY"].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener("change", function () {
+        var y = Number($("hjY") ? $("hjY").value : 0);
+        var m = Number($("hjM") ? $("hjM").value : 0);
+        var d = Number($("hjD") ? $("hjD").value : 0);
+        fillDays(y, m);
+        var iso = D.hijriToGreg(y, m, d);
+        if (!iso) return;
+        state.dateISO = iso;
+        state.datesCustom = true;
+        save();
+        var g2 = $("gregDate");
+        if (g2) g2.value = iso;
+        renderSoon();
+      });
+    });
+    var today = $("btnToday");
+    if (today) today.addEventListener("click", function () {
+      state.dateISO = D.todayISO();
+      state.datesCustom = false;
+      save(); syncDateInputs(); renderSoon();
+    });
+
     pickFile($("logoFile"), 900, function (d) { setImage("logo", d, "logoData"); state.showLogo = true; $("showLogo").checked = true; });
     pickFile($("logoRightFile"), 900, function (d) { setImage("logoRight", d, "logoRightData"); state.showLogoRight = true; $("showLogoRight").checked = true; });
     pickFile($("logoLeftFile"), 900, function (d) { setImage("logoLeft", d, "logoLeftData"); state.showLogoLeft = true; $("showLogoLeft").checked = true; });
@@ -497,24 +736,34 @@
     delBtn("sealDelete", "seal", "sealData", null);
     delBtn("sigDelete", "sig", "sigData", null);
 
-    var today = $("btnToday");
-    if (today) today.addEventListener("click", function () { refreshDates(true); save(); renderSoon(); });
+    var btnImg = $("btnImg"); if (btnImg) btnImg.addEventListener("click", exportImage);
+    var btnPdf = $("btnPdf"); if (btnPdf) btnPdf.addEventListener("click", exportPdf);
 
-    var btnImg = $("btnImg");
-    if (btnImg) btnImg.addEventListener("click", exportImage);
-    var btnPdf = $("btnPdf");
-    if (btnPdf) btnPdf.addEventListener("click", exportPdf);
+    var btnAll = $("btnAll");
+    if (btnAll) btnAll.addEventListener("click", function () {
+      var more = $("dlMore");
+      if (!more) return;
+      more.hidden = !more.hidden;
+      btnAll.setAttribute("aria-expanded", more.hidden ? "false" : "true");
+    });
+    var bi = $("btnAllImg"); if (bi) bi.addEventListener("click", bulkImages);
+    var bp = $("btnAllPdf"); if (bp) bp.addEventListener("click", bulkPdf);
+    var bz = $("btnAllZip"); if (bz) bz.addEventListener("click", bulkZip);
+
     var btnReset = $("btnReset");
     if (btnReset) btnReset.addEventListener("click", function () {
       if (!confirm(t("resetAsk"))) return;
       var lang = state.lang;
-      state = Object.assign({}, DEFAULTS, { lang: lang });
+      state = Object.assign({}, DEFAULTS, { lang: lang, dateISO: D.todayISO() });
       images = { logo: null, logoRight: null, logoLeft: null, badge: null, medallion: null, seal: null, sig: null, qr: images.qr };
       save(); location.reload();
     });
+
+    var yt = $("ytLink");
+    if (yt) yt.href = LINKS.youtube;
   }
 
-  /* ---------- البداية ---------- */
+  /* ---------- منتقي اللغة ---------- */
   function buildLangPicker() {
     var list = $("langList"), btn = $("langBtn");
     if (!list || !btn) return;
@@ -528,12 +777,9 @@
       li.innerHTML = '<span class="pi-name">' + l.name + '</span><span class="pi-code">' + l.code.toUpperCase() + '</span>';
       function choose() {
         state.lang = l.code;
-        if (!state.datesCustom) refreshDates(true);
         save();
         closePicker();
         applyLang();
-        if ($("hijri")) $("hijri").value = state.hijri;
-        if ($("greg")) $("greg").value = state.greg;
         renderPreview();
       }
       li.addEventListener("click", choose);
@@ -562,18 +808,22 @@
     if (btn) btn.setAttribute("aria-expanded", "false");
   }
 
+  /* ---------- البداية ---------- */
   function init() {
     load();
     try {
       var params = new URLSearchParams(location.search);
       if (params.get("lang") && I.CERT[params.get("lang")]) state.lang = params.get("lang");
       if (params.get("gender") === "f" || params.get("gender") === "m") state.gender = params.get("gender");
-      if (params.get("name")) state.name = params.get("name");
+      if (params.get("name")) { state.namesText = params.get("name"); state.previewIdx = 0; }
       if (params.get("teacher")) state.teacher = params.get("teacher");
+      if (params.get("frame")) state.frame = params.get("frame");
       if (params.get("shot") === "1") document.body.classList.add("shot");
       if (params.get("portrait") === "1") state.orientation = "portrait";
     } catch (e) { }
 
+    if (!state.dateISO) state.dateISO = D.todayISO();
+    buildHijriPickers();
     refreshDates(false);
     buildLangPicker();
     buildThemeGrid();
@@ -582,11 +832,10 @@
     buildMedallionGrid();
     buildSealGrid();
     initBindings();
+    buildNamesUI();
     applyLang();
-    if ($("hijri")) $("hijri").value = state.hijri;
-    if ($("greg")) $("greg").value = state.greg;
-    if ($("name")) $("name").value = state.name;
-    if ($("teacher")) $("teacher").value = state.teacher;
+    if ($("hijri")) $("hijri").value = dateStrings().hijri;
+    if ($("greg")) $("greg").value = dateStrings().greg;
 
     var jobs = [
       loadImage(state.logoData).then(function (i) { images.logo = i; }),
@@ -604,7 +853,6 @@
       document.documentElement.classList.remove("booting");
     });
 
-    /* تثبيت التطبيق */
     var installBtn = $("btnInstall");
     window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault();
@@ -620,36 +868,34 @@
     window.addEventListener("appinstalled", function () { if (installBtn) installBtn.hidden = true; });
 
     if (/[?&]selftest=1/.test(location.search)) setTimeout(selfTest, 900);
+    if (/[?&]stress=1/.test(location.search)) setTimeout(stressTest, 900);
     if (/[?&]picker=1/.test(location.search)) setTimeout(openPicker, 700);
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       navigator.serviceWorker.register("sw.js").catch(function () { });
     }
   }
 
-  /* فحص ذاتي: ?selftest=1 يجرّب كل لغة وصيغة والتصدير والحفظ ويكتب النتيجة في data-selftest */
+  /* فحص ذاتي: ?selftest=1 — كل لغة × ذكر/أنثى × كل الإطارات */
   function selfTest() {
     var out = [];
     var langs = I.LANGS.map(function (l) { return l.code; });
-    var saved = { lang: state.lang, gender: state.gender, name: state.name, teacher: state.teacher };
+    var saved = { lang: state.lang, gender: state.gender, namesText: state.namesText, teacher: state.teacher, frame: state.frame };
     var frames = window.Cert.FRAMES.map(function (f) { return f.id; });
-    var savedFrame = state.frame;
     langs.forEach(function (lg) {
       ["m", "f"].forEach(function (g) {
-        state.lang = lg; state.gender = g; state.name = "Ahmad Ali"; state.teacher = "Abdullah Ahmad";
-        refreshDates(true);
+        state.lang = lg; state.gender = g; state.namesText = "Ahmad Ali"; state.teacher = "Abdullah Ahmad";
         var worst = null;
         frames.forEach(function (fr) {
           state.frame = fr;
           var r2 = window.Cert.render(canvas, buildOptions());
           if (r2.warnings.length && !worst) worst = fr + ":" + r2.warnings.join("+");
         });
-        state.frame = savedFrame;
+        state.frame = saved.frame;
         var res = window.Cert.render(canvas, buildOptions());
         out.push(lg + "-" + g + ":" + (worst ? "WARN " + worst : "ok") + "@" + res.scale.toFixed(2));
       });
     });
-    state.lang = saved.lang; state.gender = saved.gender; state.name = saved.name; state.teacher = saved.teacher;
-    refreshDates(false);
+    state.lang = saved.lang; state.gender = saved.gender; state.namesText = saved.namesText; state.teacher = saved.teacher;
     renderPreview();
     var p1 = canvas.toBlob ? new Promise(function (r) { canvas.toBlob(function (b) { r(b ? b.size : 0); }, "image/png"); }) : Promise.resolve(-1);
     p1.then(function (sz) {
@@ -664,6 +910,40 @@
       out.push("ERR:" + e.message);
       document.documentElement.setAttribute("data-selftest", out.join(" | "));
     });
+  }
+
+  /* اختبار الحالات المتطرفة: ?stress=1 — أطول اسم وأطول اسم داعية وأقصى المقاسات، كل لغة وكل إطار */
+  function stressTest() {
+    var saved = {};
+    for (var k in state) saved[k] = state[k];
+    var out = [];
+    var langs = I.LANGS.map(function (l) { return l.code; });
+    var frames = window.Cert.FRAMES.map(function (f) { return f.id; });
+    var longName = "عبد الرحمن محمد عبد الرحمن السيد عبد الله الهاشمي الشافعي";
+    var longTeacher = "الشيخ الدكتور عبد الرحمن بن محمد بن عبد الله الهاشمي";
+    state.namesText = longName;
+    state.teacher = longTeacher;
+    state.showBadge = true; state.showMedallion = true; state.showSeal = true; state.showSig = true;
+    state.showDates = true; state.showQR = true; state.showTeacherLine = true; state.showPattern = true;
+    state.badgeScale = 2; state.sealScale = 2; state.qrScale = 2; state.lineGap = 1.7;
+    state.medallionScale = 2;
+    langs.forEach(function (lg) {
+      ["m", "f"].forEach(function (g) {
+        state.lang = lg; state.gender = g;
+        state.dateISO = D.todayISO();
+        var bad = [];
+        frames.forEach(function (fr) {
+          state.frame = fr;
+          var r = window.Cert.render(canvas, buildOptions());
+          if (r.warnings.length) bad.push(fr + ":" + r.warnings.join("+"));
+        });
+        state.frame = "ornate";
+        out.push(lg + "-" + g + ":" + (bad.length ? "WARN " + bad.join(",") : "ok"));
+      });
+    });
+    for (var k2 in saved) state[k2] = saved[k2];
+    renderPreview();
+    document.documentElement.setAttribute("data-stress", out.join(" | "));
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

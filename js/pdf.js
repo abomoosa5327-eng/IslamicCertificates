@@ -1,4 +1,4 @@
-/* PDF-lite — تحويل صورة الشهادة إلى ملف PDF بصفحة واحدة، دون أي مكتبات خارجية */
+/* PDF-lite — تحويل صورة/صور الشهادة إلى ملف PDF (صفحة لكل شهادة) دون أي مكتبات خارجية */
 (function () {
   function strBytes(s) {
     var b = new Uint8Array(s.length);
@@ -6,7 +6,8 @@
     return b;
   }
 
-  function build(jpeg, imgW, imgH, pageW, pageH) {
+  /* pages: [{ jpeg: Uint8Array, imgW, imgH, pageW, pageH }] */
+  function build(pages) {
     var parts = [];
     var offsets = [];
     var total = 0;
@@ -25,50 +26,88 @@
       pushStr('\nendobj\n');
     }
 
+    var count = pages.length;
+    var kids = [];
+    for (var i = 0; i < count; i++) kids.push((3 + i * 3) + ' 0 R');
+
     obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
-    obj(2, ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
-    obj(3, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH + '] ' +
-      '/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>']);
+    obj(2, ['<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + count + ' >>']);
 
-    offsets[4] = total;
-    pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH +
-      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
-    push(jpeg);
-    pushStr('\nendstream\nendobj\n');
+    pages.forEach(function (pg, i) {
+      var pageObj = 3 + i * 3, imgObj = 4 + i * 3, cntObj = 5 + i * 3;
 
-    var content = 'q\n' + pageW + ' 0 0 ' + pageH + ' 0 0 cm\n/Im0 Do\nQ\n';
-    obj(5, ['<< /Length ' + content.length + ' >>\nstream\n', content, '\nendstream']);
+      obj(pageObj, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pg.pageW + ' ' + pg.pageH + '] ' +
+        '/Resources << /XObject << /Im0 ' + imgObj + ' 0 R >> >> /Contents ' + cntObj + ' 0 R >>']);
+
+      offsets[imgObj] = total;
+      pushStr(imgObj + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + pg.imgW + ' /Height ' + pg.imgH +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.jpeg.length + ' >>\nstream\n');
+      push(pg.jpeg);
+      pushStr('\nendstream\nendobj\n');
+
+      var content = 'q\n' + pg.pageW + ' 0 0 ' + pg.pageH + ' 0 0 cm\n/Im0 Do\nQ\n';
+      obj(cntObj, ['<< /Length ' + content.length + ' >>\nstream\n', content, '\nendstream']);
+    });
 
     var xrefPos = total;
-    var count = 6;
-    var xref = 'xref\n0 ' + count + '\n0000000000 65535 f \n';
-    for (var i = 1; i < count; i++) {
-      var off = String(offsets[i] || 0);
+    var n = 2 + count * 3 + 1;
+    var xref = 'xref\n0 ' + n + '\n0000000000 65535 f \n';
+    for (var i2 = 1; i2 < n; i2++) {
+      var off = String(offsets[i2] || 0);
       while (off.length < 10) off = '0' + off;
       xref += off + ' 00000 n \n';
     }
     pushStr(xref);
-    pushStr('trailer\n<< /Size ' + count + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+    pushStr('trailer\n<< /Size ' + n + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
 
     return new Blob(parts, { type: 'application/pdf' });
   }
 
-  /* canvas -> Blob PDF */
-  function fromCanvas(canvas, orientation) {
-    var mime = 'image/jpeg';
+  function pageSize(orientation) {
+    var landscape = orientation === 'landscape';
+    return landscape ? { w: 842, h: 595 } : { w: 595, h: 842 };
+  }
+
+  function canvasJpeg(canvas) {
     return new Promise(function (res, rej) {
       canvas.toBlob(function (blob) {
         if (!blob) { rej(new Error('no-blob')); return; }
         blob.arrayBuffer().then(function (ab) {
-          var jpeg = new Uint8Array(ab);
-          var landscape = orientation === 'landscape';
-          var pw = landscape ? 842 : 595;
-          var ph = landscape ? 595 : 842;
-          res(build(jpeg, canvas.width, canvas.height, pw, ph));
+          res({ jpeg: new Uint8Array(ab), imgW: canvas.width, imgH: canvas.height });
         }).catch(rej);
-      }, mime, 0.92);
+      }, 'image/jpeg', 0.92);
     });
   }
 
-  window.PdfLite = { fromCanvas: fromCanvas };
+  /* canvas واحد ← PDF صفحة واحدة */
+  function fromCanvas(canvas, orientation) {
+    var ps = pageSize(orientation);
+    return canvasJpeg(canvas).then(function (c) {
+      return build([{ jpeg: c.jpeg, imgW: c.imgW, imgH: c.imgH, pageW: ps.w, pageH: ps.h }]);
+    });
+  }
+
+  /* عدة canvas ← PDF متعدد الصفحات، صفحة لكل شهادة */
+  function fromCanvases(canvases, orientation) {
+    var ps = pageSize(orientation);
+    return canvases.reduce(function (chain, c) {
+      return chain.then(function (acc) {
+        return canvasJpeg(c).then(function (j) {
+          acc.push({ jpeg: j.jpeg, imgW: j.imgW, imgH: j.imgH, pageW: ps.w, pageH: ps.h });
+          return acc;
+        });
+      });
+    }, Promise.resolve([])).then(build);
+  }
+
+  /* صور JPEG جاهزة [{jpeg, imgW, imgH}] ← PDF متعدد الصفحات */
+  function fromJpegs(items, orientation) {
+    var ps = pageSize(orientation);
+    var pages = items.map(function (it) {
+      return { jpeg: it.jpeg, imgW: it.imgW, imgH: it.imgH, pageW: ps.w, pageH: ps.h };
+    });
+    return Promise.resolve(build(pages));
+  }
+
+  window.PdfLite = { fromCanvas: fromCanvas, fromCanvases: fromCanvases, fromJpegs: fromJpegs };
 })();

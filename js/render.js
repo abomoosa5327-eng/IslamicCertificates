@@ -23,7 +23,22 @@
     { id: 'geometric', name: 'هندسي' },
     { id: 'minimal',  name: 'بسيط' },
     { id: 'elegant',  name: 'أقواس' },
-    { id: 'royal',    name: 'ملكي' }
+    { id: 'royal',    name: 'ملكي' },
+    { id: 'corners',  name: 'زوايا مزخرفة' },
+    { id: 'arch',     name: 'محراب' },
+    { id: 'lattice',  name: 'مشربية' },
+    { id: 'triple',   name: 'ثلاثة خطوط' },
+    { id: 'guilloche', name: 'جدائل' },
+    { id: 'crescent', name: 'أهلّة' },
+    { id: 'starband', name: 'نجوم' },
+    { id: 'gold',     name: 'ذهبي عريض' },
+    { id: 'scallop',  name: 'مموّج' },
+    { id: 'vine',     name: 'أوراق' },
+    { id: 'silk',     name: 'حريري' },
+    { id: 'crest',    name: 'تاج' },
+    { id: 'medallion', name: 'ميداليات' },
+    { id: 'dotted',   name: 'منقّط' },
+    { id: 'braid',    name: 'ضفيرة' }
   ];
 
   var FONT_FAMILIES = {
@@ -139,6 +154,11 @@
   function drawFrame(ctx, W, H, t, id) {
     var m = Math.round(Math.min(W, H) * 0.045);
     var inset = m;
+    var cx = W / 2;
+    /* المساحات الآمنة للزخرفة: ما بين الإطار ومنطقة النص، بلا أي تداخل */
+    var padX0 = Math.round(W * 0.078);
+    var sBand = Math.max(14, Math.min(padX0 - inset - 8, Math.round(W * 0.05)));
+    var vBand = Math.max(16, Math.round(H * 0.048) - 12);
     ctx.save();
     ctx.strokeStyle = t.ink;
     ctx.fillStyle = t.ink;
@@ -217,6 +237,243 @@
         ctx.arc(c[0], c[1], 11, 0, Math.PI * 2);
         ctx.fillStyle = t.paper; ctx.fill();
       });
+    } else if (id === 'corners') {
+      var cn = Math.min(Math.min(W, H) * 0.05, sBand + 10);
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(3, Math.min(W, H) * 0.0055);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      var cn2 = inset + Math.max(8, cn * 0.3);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0018);
+      ctx.strokeRect(cn2, cn2, W - cn2 * 2, H - cn2 * 2);
+      [[cn2, cn2, 1, 1], [W - cn2, cn2, -1, 1], [cn2, H - cn2, 1, -1], [W - cn2, H - cn2, -1, -1]].forEach(function (c) {
+        ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(c[2], c[3]);
+        ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.0022);
+        ctx.beginPath(); ctx.moveTo(0, cn); ctx.quadraticCurveTo(0, 0, cn, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cn * 0.32, cn * 0.9); ctx.quadraticCurveTo(cn * 0.32, cn * 0.32, cn * 0.9, cn * 0.32); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cn * 0.58, cn * 0.1); ctx.quadraticCurveTo(cn * 0.88, cn * 0.3, cn * 0.58, cn * 0.56); ctx.stroke();
+        ctx.fillStyle = t.accent;
+        ctx.beginPath(); ctx.arc(cn * 0.34, cn * 0.34, Math.max(1.6, Math.min(W, H) * 0.0055), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+    } else if (id === 'arch') {
+      var aw = Math.min(W * 0.32, 400), ah = Math.min(vBand, Math.min(W, H) * 0.045);
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(3, Math.min(W, H) * 0.005);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.0022);
+      ctx.beginPath();
+      ctx.moveTo(cx - aw / 2, inset + ah);
+      ctx.lineTo(cx - aw / 2, inset + ah * 0.5);
+      ctx.quadraticCurveTo(cx - aw / 2, inset + 4, cx, inset + 4);
+      ctx.quadraticCurveTo(cx + aw / 2, inset + 4, cx + aw / 2, inset + ah * 0.5);
+      ctx.lineTo(cx + aw / 2, inset + ah);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - aw / 2, H - inset - ah * 0.55);
+      ctx.quadraticCurveTo(cx, H - inset - ah * 1.4, cx + aw / 2, H - inset - ah * 0.55);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(inset + sBand * 0.55, inset + ah);
+      ctx.lineTo(inset + sBand * 0.55, H - inset - ah * 0.55);
+      ctx.moveTo(W - inset - sBand * 0.55, inset + ah);
+      ctx.lineTo(W - inset - sBand * 0.55, H - inset - ah * 0.55);
+      ctx.strokeStyle = hexA(t.accent, 0.65);
+      ctx.stroke();
+    } else if (id === 'lattice') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(4, Math.min(W, H) * 0.006);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.9); ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.0018);
+      var ls = Math.min(vBand * 0.34, Math.min(W, H) * 0.018);
+      var ly = inset + vBand * 0.5;
+      for (var lx = inset + ls * 3; lx < W - inset - ls * 2; lx += ls * 2.6) {
+        star8(ctx, lx, ly, ls); ctx.stroke();
+        star8(ctx, lx, H - inset - vBand * 0.5, ls); ctx.stroke();
+      }
+      var lx2 = inset + sBand * 0.5;
+      for (var ly2 = inset + ls * 3; ly2 < H - inset - ls * 2; ly2 += ls * 2.6) {
+        star8(ctx, lx2, ly2, ls); ctx.stroke();
+        star8(ctx, W - inset - sBand * 0.5, ly2, ls); ctx.stroke();
+      }
+    } else if (id === 'triple') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(5, Math.min(W, H) * 0.008);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1.6, Math.min(W, H) * 0.0026);
+      ctx.strokeRect(inset + 12, inset + 12, W - (inset + 12) * 2, H - (inset + 12) * 2);
+      ctx.strokeStyle = hexA(t.ink, 0.5); ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0014);
+      ctx.strokeRect(inset + 22, inset + 22, W - (inset + 22) * 2, H - (inset + 22) * 2);
+      ctx.fillStyle = t.accent;
+      [[inset + 12, inset + 12], [W - inset - 12, inset + 12], [inset + 12, H - inset - 12], [W - inset - 12, H - inset - 12]].forEach(function (p) {
+        diamond(ctx, p[0], p[1], Math.max(5, Math.min(W, H) * 0.009)); ctx.fill();
+      });
+    } else if (id === 'guilloche') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(2.4, Math.min(W, H) * 0.0035);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1.1, Math.min(W, H) * 0.0018);
+      var gAmp = Math.min(vBand * 0.22, 9), gStep = Math.max(6, Math.min(W, H) * 0.008);
+      [inset + vBand * 0.36, inset + vBand * 0.62].forEach(function (gy, gi) {
+        ctx.beginPath();
+        for (var gx = inset + 6; gx <= W - inset - 6; gx += gStep) {
+          var gyy = gy + Math.sin((gx / (gStep * 2.4)) + gi * Math.PI) * gAmp;
+          if (gx === inset + 6) ctx.moveTo(gx, gyy); else ctx.lineTo(gx, gyy);
+        }
+        ctx.stroke();
+      });
+      [H - inset - vBand * 0.36, H - inset - vBand * 0.62].forEach(function (gy, gi) {
+        ctx.beginPath();
+        for (var gx2 = inset + 6; gx2 <= W - inset - 6; gx2 += gStep) {
+          var gyy2 = gy + Math.sin((gx2 / (gStep * 2.4)) + gi * Math.PI) * gAmp;
+          if (gx2 === inset + 6) ctx.moveTo(gx2, gyy2); else ctx.lineTo(gx2, gyy2);
+        }
+        ctx.stroke();
+      });
+    } else if (id === 'crescent') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(3, Math.min(W, H) * 0.005);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.75); ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0016);
+      ctx.strokeRect(inset + 10, inset + 10, W - (inset + 10) * 2, H - (inset + 10) * 2);
+      var cr = Math.min(sBand * 0.5, Math.min(W, H) * 0.03);
+      [[inset + cr * 1.6, inset + cr * 1.6, 1, 1], [W - inset - cr * 1.6, inset + cr * 1.6, -1, 1], [inset + cr * 1.6, H - inset - cr * 1.6, 1, -1], [W - inset - cr * 1.6, H - inset - cr * 1.6, -1, -1]].forEach(function (c) {
+        ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(c[2], c[3]);
+        ctx.fillStyle = t.accent;
+        ctx.beginPath();
+        ctx.arc(0, 0, cr, Math.PI * 0.25, Math.PI * 1.75, false);
+        ctx.arc(cr * 0.42, 0, cr * 0.82, Math.PI * 1.7, Math.PI * 0.3, true);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+    } else if (id === 'starband') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(2.6, Math.min(W, H) * 0.004);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.85); ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0016);
+      var sbY = inset + vBand * 0.55;
+      ctx.beginPath(); ctx.moveTo(inset + 8, sbY); ctx.lineTo(W - inset - 8, sbY);
+      ctx.moveTo(inset + 8, H - inset - vBand * 0.55); ctx.lineTo(W - inset - 8, H - inset - vBand * 0.55);
+      ctx.stroke();
+      ctx.fillStyle = t.accent;
+      var stR = Math.min(vBand * 0.2, 8);
+      for (var sx = inset + 24; sx < W - inset - 20; sx += stR * 6) {
+        star8(ctx, sx, sbY, stR); ctx.fill();
+        star8(ctx, sx, H - inset - vBand * 0.55, stR); ctx.fill();
+      }
+    } else if (id === 'gold') {
+      var gH = Math.min(vBand * 0.55, 30);
+      var gGrad = ctx.createLinearGradient(0, inset, 0, inset + gH);
+      gGrad.addColorStop(0, t.accent); gGrad.addColorStop(0.5, t.accent2 || t.accent); gGrad.addColorStop(1, t.accent);
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(inset, inset, W - inset * 2, gH);
+      ctx.fillRect(inset, H - inset - gH, W - inset * 2, gH);
+      ctx.fillStyle = t.ink;
+      ctx.fillRect(inset, inset + gH, W - inset * 2, Math.max(3, Math.min(W, H) * 0.005));
+      ctx.fillRect(inset, H - inset - gH - Math.max(3, Math.min(W, H) * 0.005), W - inset * 2, Math.max(3, Math.min(W, H) * 0.005));
+      ctx.fillRect(inset, inset, Math.max(3, Math.min(W, H) * 0.005), H - inset * 2);
+      ctx.fillRect(W - inset - Math.max(3, Math.min(W, H) * 0.005), inset, Math.max(3, Math.min(W, H) * 0.005), H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.8); ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0016);
+      ctx.strokeRect(inset + gH * 0.6, inset + gH * 0.6, W - (inset + gH * 0.6) * 2, H - (inset + gH * 0.6) * 2);
+    } else if (id === 'scallop') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(2.4, Math.min(W, H) * 0.0038);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.85); ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.0018);
+      var scR = Math.min(vBand * 0.3, 12);
+      ctx.beginPath();
+      for (var scx = inset + scR * 2; scx < W - inset - scR; scx += scR * 2) {
+        ctx.moveTo(scx - scR, inset + vBand * 0.5);
+        ctx.arc(scx, inset + vBand * 0.5, scR, Math.PI, 0, false);
+        ctx.moveTo(scx - scR, H - inset - vBand * 0.5);
+        ctx.arc(scx, H - inset - vBand * 0.5, scR, Math.PI, 0, true);
+      }
+      ctx.stroke();
+    } else if (id === 'vine') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(3, Math.min(W, H) * 0.0048);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.9); ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0015);
+      var vStep = Math.max(40, W * 0.055), vY = inset + vBand * 0.55, vL = Math.min(vBand * 0.42, 16);
+      for (var vx = inset + vStep * 0.6; vx < W - inset - vStep * 0.4; vx += vStep) {
+        ctx.beginPath();
+        ctx.moveTo(vx, vY);
+        ctx.quadraticCurveTo(vx + vStep * 0.25, vY - vL, vx + vStep * 0.5, vY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(vx + vStep * 0.25, vY - vL * 0.45, vStep * 0.09, vL * 0.55, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = hexA(t.accent, 0.5); ctx.fill();
+      }
+      for (var vx2 = inset + vStep * 0.6; vx2 < W - inset - vStep * 0.4; vx2 += vStep) {
+        ctx.beginPath();
+        ctx.moveTo(vx2, H - inset - vBand * 0.55);
+        ctx.quadraticCurveTo(vx2 + vStep * 0.25, H - inset - vBand * 0.55 + vL, vx2 + vStep * 0.5, H - inset - vBand * 0.55);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(vx2 + vStep * 0.25, H - inset - vBand * 0.55 + vL * 0.45, vStep * 0.09, vL * 0.55, 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = hexA(t.accent, 0.5); ctx.fill();
+      }
+    } else if (id === 'silk') {
+      var sg = ctx.createLinearGradient(0, 0, 0, H);
+      sg.addColorStop(0, hexA(t.ink, 0.1)); sg.addColorStop(0.22, hexA(t.ink, 0));
+      sg.addColorStop(0.78, hexA(t.ink, 0)); sg.addColorStop(1, hexA(t.ink, 0.1));
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = hexA(t.ink, 0.35); ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0014);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1.6, Math.min(W, H) * 0.0024);
+      ctx.strokeRect(inset + 16, inset + 16, W - (inset + 16) * 2, H - (inset + 16) * 2);
+      ctx.fillStyle = hexA(t.accent, 0.85);
+      [[inset + 16, inset + 16], [W - inset - 16, inset + 16], [inset + 16, H - inset - 16], [W - inset - 16, H - inset - 16]].forEach(function (p) {
+        ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2.4, Math.min(W, H) * 0.006), 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (id === 'crest') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(2.6, Math.min(W, H) * 0.0042);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1.4, Math.min(W, H) * 0.0022);
+      var crW = Math.min(W * 0.16, 190), crH = Math.min(vBand * 0.95, 44);
+      ctx.beginPath();
+      ctx.moveTo(inset + 6, inset + crH * 0.55); ctx.lineTo(cx - crW / 2, inset + crH * 0.55);
+      ctx.moveTo(cx + crW / 2, inset + crH * 0.55); ctx.lineTo(W - inset - 6, inset + crH * 0.55);
+      ctx.moveTo(inset + 6, H - inset - crH * 0.55); ctx.lineTo(W - inset - 6, H - inset - crH * 0.55);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - crW / 2, inset + crH * 0.55);
+      ctx.quadraticCurveTo(cx, inset - crH * 0.35, cx + crW / 2, inset + crH * 0.55);
+      ctx.stroke();
+      ctx.fillStyle = t.accent;
+      ctx.beginPath(); ctx.arc(cx, inset + crH * 0.42, Math.max(3, crH * 0.2), 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'medallion') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(2.2, Math.min(W, H) * 0.0034);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.8); ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.0016);
+      ctx.strokeRect(inset + 9, inset + 9, W - (inset + 9) * 2, H - (inset + 9) * 2);
+      var mdR = Math.min(sBand * 0.42, Math.min(W, H) * 0.028);
+      [[inset + mdR * 1.7, inset + mdR * 1.7], [W - inset - mdR * 1.7, inset + mdR * 1.7], [inset + mdR * 1.7, H - inset - mdR * 1.7], [W - inset - mdR * 1.7, H - inset - mdR * 1.7]].forEach(function (p) {
+        ctx.beginPath(); ctx.arc(p[0], p[1], mdR, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p[0], p[1], mdR * 0.55, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = t.accent;
+        ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2, mdR * 0.18), 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (id === 'dotted') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(6, Math.min(W, H) * 0.009);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(1.6, Math.min(W, H) * 0.0024);
+      ctx.setLineDash([2, Math.max(8, Math.min(W, H) * 0.012)]);
+      ctx.strokeRect(inset + 16, inset + 16, W - (inset + 16) * 2, H - (inset + 16) * 2);
+      ctx.setLineDash([]);
+      ctx.fillStyle = t.accent;
+      [[inset + 16, inset + 16], [W - inset - 16, inset + 16], [inset + 16, H - inset - 16], [W - inset - 16, H - inset - 16]].forEach(function (p) {
+        ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(3, Math.min(W, H) * 0.007), 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (id === 'braid') {
+      ctx.strokeStyle = t.ink; ctx.lineWidth = Math.max(2.4, Math.min(W, H) * 0.0038);
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.strokeStyle = hexA(t.accent, 0.9); ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.0018);
+      var bStep = Math.max(14, Math.min(W, H) * 0.02), bH = Math.min(vBand * 0.28, 10);
+      [inset + vBand * 0.42, inset + vBand * 0.66].forEach(function (by, bi) {
+        ctx.beginPath();
+        for (var bx = inset + 8; bx <= W - inset - 8; bx += bStep) {
+          ctx.moveTo(bx, by - bH * 0.5);
+          ctx.lineTo(bx + bStep * 0.5, by + bH * 0.5);
+        }
+        ctx.stroke();
+      });
+      ctx.beginPath();
+      for (var bx2 = inset + 8; bx2 <= W - inset - 8; bx2 += bStep) {
+        ctx.moveTo(bx2, H - inset - vBand * 0.42 + bH * 0.5);
+        ctx.lineTo(bx2 + bStep * 0.5, H - inset - vBand * 0.42 - bH * 0.5);
+      }
+      ctx.stroke();
     } else { /* classic */
       ctx.strokeStyle = t.ink; ctx.lineWidth = 10;
       ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
@@ -224,6 +481,17 @@
       ctx.strokeRect(inset + 18, inset + 18, W - (inset + 18) * 2, H - (inset + 18) * 2);
     }
     ctx.restore();
+  }
+
+  function star8(ctx, x, y, r) {
+    ctx.beginPath();
+    for (var i = 0; i < 16; i++) {
+      var a = Math.PI * i / 8 - Math.PI / 2;
+      var rr = i % 2 ? r * 0.44 : r;
+      var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+      if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    }
+    ctx.closePath();
   }
 
   function diamond(ctx, x, y, r) {
@@ -244,7 +512,10 @@
     { id: 'square', name: 'مربع' },
     { id: 'star', name: 'نجمة حادة' },
     { id: 'hex', name: 'سداسي' },
-    { id: 'ribbon', name: 'شريطي' }
+    { id: 'ribbon', name: 'شريطي' },
+    { id: 'cog', name: 'ترس' },
+    { id: 'flower', name: 'زهرة' },
+    { id: 'diamond', name: 'معيّن' }
   ];
 
   var BADGES = [
@@ -261,6 +532,12 @@
     { id: 'scallop', name: 'مموّج' },
     { id: 'corners', name: 'أقواس الزوايا' },
     { id: 'flag', name: 'لافتة' },
+    { id: 'crown', name: 'تاج' },
+    { id: 'lattice', name: 'مشربية' },
+    { id: 'tab', name: 'بأجنحة' },
+    { id: 'plaque', name: 'لوحة' },
+    { id: 'star8', name: 'نجمة ثمانية' },
+    { id: 'banner', name: 'راية' },
     { id: 'none', name: 'بدون إطار' }
   ];
 
@@ -392,6 +669,96 @@
       ctx.moveTo(x + 18 * scale, y + h * 0.5); ctx.quadraticCurveTo(x + 8 * scale, y + h * 0.5, x + 12 * scale, y + h * 0.5 - 10 * scale);
       ctx.moveTo(x + w - 18 * scale, y + h * 0.5); ctx.quadraticCurveTo(x + w - 8 * scale, y + h * 0.5, x + w - 12 * scale, y + h * 0.5 - 10 * scale);
       ctx.stroke();
+    } else if (style === 'crown') {
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(2, 2.4 * scale);
+      roundRect(ctx, x, y + h * 0.3, w, h * 0.7, h * 0.12); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.06, y + h * 0.3);
+      ctx.lineTo(x + w * 0.2, y + h * 0.06);
+      ctx.lineTo(x + w * 0.36, y + h * 0.3);
+      ctx.lineTo(x + w * 0.5, y + h * 0.02);
+      ctx.lineTo(x + w * 0.64, y + h * 0.3);
+      ctx.lineTo(x + w * 0.8, y + h * 0.06);
+      ctx.lineTo(x + w * 0.94, y + h * 0.3);
+      ctx.stroke();
+    } else if (style === 'lattice') {
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(2, 2.2 * scale);
+      ctx.strokeRect(x, y, w, h);
+      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      var lstep = Math.min(h * 0.5, w * 0.12);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      for (var lx2 = x - w; lx2 < x + w * 2; lx2 += lstep) {
+        ctx.beginPath();
+        ctx.moveTo(lx2, y); ctx.lineTo(lx2 + h, y + h);
+        ctx.moveTo(lx2 + h, y); ctx.lineTo(lx2, y + h);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(1.4, 1.6 * scale);
+      ctx.strokeRect(x + 6 * scale, y + 6 * scale, w - 12 * scale, h - 12 * scale);
+    } else if (style === 'tab') {
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(2, 2.2 * scale);
+      roundRect(ctx, x, y, w, h, h * 0.14); ctx.stroke();
+      var tbW = Math.min(w * 0.1, h * 0.42), tbH = h * 0.44;
+      ctx.beginPath();
+      ctx.moveTo(x, cy - tbH / 2); ctx.lineTo(x - tbW, cy - tbH / 2); ctx.lineTo(x - tbW, cy + tbH / 2); ctx.lineTo(x, cy + tbH / 2);
+      ctx.moveTo(x + w, cy - tbH / 2); ctx.lineTo(x + w + tbW, cy - tbH / 2); ctx.lineTo(x + w + tbW, cy + tbH / 2); ctx.lineTo(x + w, cy + tbH / 2);
+      ctx.stroke();
+      ctx.fillStyle = ac;
+      ctx.beginPath(); ctx.arc(x - tbW * 0.5, cy, Math.max(1.6, 2.2 * scale), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + w + tbW * 0.5, cy, Math.max(1.6, 2.2 * scale), 0, Math.PI * 2); ctx.fill();
+    } else if (style === 'plaque') {
+      var bev = Math.min(h * 0.3, w * 0.04);
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(2, 2.4 * scale);
+      ctx.beginPath();
+      ctx.moveTo(x + bev, y); ctx.lineTo(x + w - bev, y); ctx.lineTo(x + w, y + bev);
+      ctx.lineTo(x + w, y + h - bev); ctx.lineTo(x + w - bev, y + h); ctx.lineTo(x + bev, y + h);
+      ctx.lineTo(x, y + h - bev); ctx.lineTo(x, y + bev); ctx.closePath(); ctx.stroke();
+      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      ctx.beginPath();
+      ctx.moveTo(x + bev * 1.7, y + 7 * scale); ctx.lineTo(x + w - bev * 1.7, y + 7 * scale);
+      ctx.moveTo(x + bev * 1.7, y + h - 7 * scale); ctx.lineTo(x + w - bev * 1.7, y + h - 7 * scale);
+      ctx.stroke();
+    } else if (style === 'star8') {
+      var sr = Math.min(w / 2, h / 1.7);
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(2, 2.2 * scale);
+      ctx.beginPath();
+      for (var si8 = 0; si8 < 16; si8++) {
+        var a8 = Math.PI * si8 / 8 - Math.PI / 2;
+        var rr8 = si8 % 2 ? sr * 0.74 : sr;
+        var px8 = cx + Math.cos(a8) * rr8 * 1.45, py8 = cy + Math.sin(a8) * rr8;
+        if (si8) ctx.lineTo(px8, py8); else ctx.moveTo(px8, py8);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.lineWidth = Math.max(1, 1.1 * scale);
+      ctx.beginPath();
+      for (var si9 = 0; si9 < 16; si9++) {
+        var a9 = Math.PI * si9 / 8 - Math.PI / 2;
+        var rr9 = si9 % 2 ? sr * 0.6 : sr * 0.82;
+        var px9 = cx + Math.cos(a9) * rr9 * 1.45, py9 = cy + Math.sin(a9) * rr9;
+        if (si9) ctx.lineTo(px9, py9); else ctx.moveTo(px9, py9);
+      }
+      ctx.closePath(); ctx.stroke();
+    } else if (style === 'banner') {
+      ctx.fillStyle = hexA(ac, 0.1);
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(2, 2.2 * scale);
+      ctx.beginPath();
+      ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.lineWidth = Math.max(1, 1.2 * scale);
+      ctx.beginPath();
+      ctx.moveTo(x + 7 * scale, y + 7 * scale); ctx.lineTo(x + w - 7 * scale, y + 7 * scale);
+      ctx.moveTo(x + 7 * scale, y + h - 7 * scale); ctx.lineTo(x + w - 7 * scale, y + h - 7 * scale);
+      ctx.stroke();
+      var fw2 = Math.min(w * 0.06, 18 * scale);
+      ctx.fillStyle = ac;
+      ctx.beginPath();
+      ctx.moveTo(x - fw2, y); ctx.lineTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x - fw2, y + h);
+      ctx.lineTo(x - fw2 * 0.45, cy); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x + w + fw2, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w + fw2, y + h);
+      ctx.lineTo(x + w + fw2 * 0.45, cy); ctx.closePath(); ctx.fill();
     } else if (style === 'ornate') {
       ctx.strokeStyle = ac; ctx.lineWidth = Math.max(2, 2.6 * scale);
       roundRect(ctx, x, y, w, h, h * 0.5); ctx.stroke();
@@ -739,6 +1106,47 @@
       ctx.lineWidth = Math.max(1.6, r * 0.04);
       ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.77, 0, Math.PI * 2); ctx.stroke();
+    } else if (style === 'cog') {
+      var teeth = 22;
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(1.6, r * 0.035);
+      ctx.beginPath();
+      for (var ti = 0; ti < teeth * 2; ti++) {
+        var ta = Math.PI * ti / teeth;
+        var tr = ti % 2 ? r * 0.9 : r;
+        var tx = Math.cos(ta) * tr, ty = Math.sin(ta) * tr;
+        if (ti) ctx.lineTo(tx, ty); else ctx.moveTo(tx, ty);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = Math.max(1, r * 0.016);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2); ctx.stroke();
+    } else if (style === 'flower') {
+      var petals = 14;
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(1.4, r * 0.028);
+      for (var pi = 0; pi < petals; pi++) {
+        var pa = Math.PI * 2 * pi / petals;
+        ctx.save();
+        ctx.rotate(pa);
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.78, r * 0.17, r * 0.28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = Math.max(1, r * 0.016);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.54, 0, Math.PI * 2); ctx.stroke();
+    } else if (style === 'diamond') {
+      ctx.strokeStyle = ac; ctx.lineWidth = Math.max(1.8, r * 0.04);
+      for (var di = 0; di < 2; di++) {
+        var dr = di ? r * 0.8 : r;
+        ctx.beginPath();
+        ctx.moveTo(0, -dr); ctx.lineTo(dr * 0.92, 0); ctx.lineTo(0, dr); ctx.lineTo(-dr * 0.92, 0);
+        ctx.closePath(); ctx.stroke();
+      }
+      ctx.fillStyle = ac;
+      [[0, -r * 0.9], [r * 0.83, 0], [0, r * 0.9], [-r * 0.83, 0]].forEach(function (pp) {
+        ctx.beginPath(); ctx.arc(pp[0], pp[1], Math.max(1.4, r * 0.03), 0, Math.PI * 2); ctx.fill();
+      });
     } else {
       ctx.strokeStyle = ac;
       ctx.lineWidth = Math.max(2, r * 0.05);
@@ -1054,9 +1462,18 @@
     var nameSize = 44 * scale;
     var nameW;
     if (nameTxt) {
-      setFont(nameSize, 800, famName.title);
-      var nl = wrap(ctx, nameTxt, contentW * 0.86);
-      if (nl.length > 2) { nl = nl.slice(0, 2); warnings.push('long-name'); }
+      var nl = null, ns = nameSize, nGuard = 0;
+      /* نصغّر خط الاسم لحد ما يدخل في سطرين على الأكثر — بلا قص وبلا تداخل */
+      while (ns > 23 * scale && nGuard++ < 40) {
+        setFont(ns, 800, famName.title);
+        nl = wrap(ctx, nameTxt, contentW * 0.86);
+        if (nl.length <= 2) break;
+        ns -= 1.5 * scale;
+      }
+      setFont(ns, 800, famName.title);
+      nl = wrap(ctx, nameTxt, contentW * 0.86);
+      nameSize = ns;
+      if (nl.length > 3) { nl = nl.slice(0, 3); warnings.push('long-name'); }
       for (var ni = 0; ni < nl.length; ni++) {
         if (!dry) { ctx.fillStyle = t.ink; ctx.fillText(nl[ni], cx, y + nameSize * 0.86); }
         y += nameSize * 1.22;
@@ -1076,34 +1493,79 @@
       ctx.stroke();
       ctx.restore();
     }
-    /* سطر «على يد / اسم الداعية» */
+    /* سطر «على يد [اسم الداعية] بفضل الله عز وجل» — بلا اسم مكتوب من عندنا، وبلا تداخل */
     if (o.showTeacherLine !== false && o.teacher && o.teacherLine) {
       y += 20 * scale;
       var pSize = 21 * scale, nSize = 25 * scale;
+      var pre = o.teacherLine, suf = o.teacherSuffix || "";
       setFont(pSize, 600, famBody.body);
-      var pw = ctx.measureText(o.teacherLine).width;
+      var pw = ctx.measureText(pre).width;
       setFont(nSize, 800, famName.title);
       var nw2 = ctx.measureText(o.teacher).width;
-      var totW = pw + nw2 + 8 * scale;
-      if (totW > contentW * 0.92) {
-        var k = (contentW * 0.92) / totW;
-        pSize *= k; nSize *= k; totW = contentW * 0.92;
+      setFont(pSize, 600, famBody.body);
+      var sw2 = suf ? ctx.measureText(suf).width : 0;
+      var gap = 8 * scale;
+      var maxTW = contentW * 0.94;
+      var totW = pw + nw2 + (suf ? sw2 + gap * 2 : gap);
+      var mode = 'inline';
+      if (totW > maxTW) {
+        var k = maxTW / totW;
+        if (k >= 0.66) { pSize *= k; nSize *= k; pw *= k; nw2 *= k; sw2 *= k; gap *= k; totW = maxTW; }
+        else mode = 'two';
       }
-      if (!dry) {
-        var startX = dir === 'rtl' ? cx + totW / 2 : cx - totW / 2;
-        ctx.save();
-        ctx.textAlign = dir === 'rtl' ? 'right' : 'left';
-        setFont(pSize, 600, famBody.body);
-        ctx.fillStyle = hexA(t.ink, 0.62);
-        ctx.fillText(o.teacherLine, startX, y + nSize * 0.72);
-        var shift = pw + 8 * scale;
-        ctx.textAlign = dir === 'rtl' ? 'right' : 'left';
-        setFont(nSize, 800, famName.title);
-        ctx.fillStyle = t.ink;
-        ctx.fillText(o.teacher, dir === 'rtl' ? startX - shift : startX + shift, y + nSize * 0.74);
-        ctx.restore();
+      if (mode === 'inline') {
+        if (!dry) {
+          ctx.save();
+          ctx.textAlign = dir === 'rtl' ? 'right' : 'left';
+          var px0 = dir === 'rtl' ? cx + totW / 2 : cx - totW / 2;
+          setFont(pSize, 600, famBody.body);
+          ctx.fillStyle = hexA(t.ink, 0.62);
+          ctx.fillText(pre, px0, y + nSize * 0.72);
+          var nx = dir === 'rtl' ? px0 - pw - gap : px0 + pw + gap;
+          setFont(nSize, 800, famName.title);
+          ctx.fillStyle = t.ink;
+          ctx.fillText(o.teacher, nx, y + nSize * 0.74);
+          if (suf) {
+            var sx0 = dir === 'rtl' ? nx - nw2 - gap : nx + nw2 + gap;
+            setFont(pSize, 600, famBody.body);
+            ctx.fillStyle = hexA(t.ink, 0.62);
+            ctx.fillText(suf, sx0, y + nSize * 0.72);
+          }
+          ctx.restore();
+        }
+        y += nSize * 0.98 + 8 * scale + (o.gapExtra || 0) * 0.4;
+      } else {
+        var tSize = nSize, tg = 0;
+        setFont(tSize, 800, famName.title);
+        while (ctx.measureText(o.teacher).width + pw + gap > maxTW && tSize > 12 * scale && tg++ < 40) {
+          tSize -= 1 * scale;
+          setFont(tSize, 800, famName.title);
+        }
+        var line1W = pw + gap + ctx.measureText(o.teacher).width;
+        if (!dry) {
+          ctx.save();
+          ctx.textAlign = dir === 'rtl' ? 'right' : 'left';
+          var lx = dir === 'rtl' ? cx + line1W / 2 : cx - line1W / 2;
+          setFont(pSize, 600, famBody.body);
+          ctx.fillStyle = hexA(t.ink, 0.62);
+          ctx.fillText(pre, lx, y + tSize * 0.74);
+          setFont(tSize, 800, famName.title);
+          ctx.fillStyle = t.ink;
+          ctx.fillText(o.teacher, dir === 'rtl' ? lx - pw - gap : lx + pw + gap, y + tSize * 0.76);
+          if (suf) {
+            var s2 = pSize, sg = 0;
+            setFont(s2, 600, famBody.body);
+            while (ctx.measureText(suf).width > maxTW && s2 > 10 * scale && sg++ < 30) {
+              s2 -= 0.8 * scale;
+              setFont(s2, 600, famBody.body);
+            }
+            ctx.fillStyle = hexA(t.ink, 0.62);
+            ctx.fillText(suf, cx, y + tSize * 0.78 + s2 * 1.15);
+          }
+          ctx.restore();
+        }
+        y += tSize * 1.05 + (suf ? pSize * 1.3 : 0) + 8 * scale + (o.gapExtra || 0) * 0.4;
       }
-      y += nSize * 0.98 + 8 * scale + (o.gapExtra || 0) * 0.4;
     } else {
       y += 22 * scale;
     }
@@ -1158,17 +1620,30 @@
         ctx.moveTo(sigX - 115 * scale, sigTop + 2 * scale);
         ctx.lineTo(sigX + 115 * scale, sigTop + 2 * scale);
         ctx.stroke();
-        setFont(18 * scale, 800);
+        var sigMaxW = 224 * scale;
+        var sigName = o.teacher || '—';
+        var sigSize = 18 * scale, sigGuard = 0;
+        setFont(sigSize, 800);
+        while (ctx.measureText(sigName).width > sigMaxW && sigSize > 10 * scale && sigGuard++ < 40) {
+          sigSize -= 0.8 * scale;
+          setFont(sigSize, 800);
+        }
         ctx.fillStyle = t.ink;
-        ctx.fillText(o.teacher || '—', sigX, sigTop + 24 * scale);
-        setFont(13.5 * scale, 600);
+        ctx.fillText(sigName, sigX, sigTop + 24 * scale);
+        var roleSize = 13.5 * scale, roleGuard = 0;
+        setFont(roleSize, 600);
+        while (ctx.measureText(o.sigRole || '').width > sigMaxW && roleSize > 8 * scale && roleGuard++ < 40) {
+          roleSize -= 0.6 * scale;
+          setFont(roleSize, 600);
+        }
         ctx.fillStyle = hexA(t.ink, 0.6);
         ctx.fillText(o.sigRole || '', sigX, sigTop + 43 * scale);
       }
     }
 
     if (o.showSeal) {
-      var r = 80 * (o.sealScale || 1) * scale;
+      /* الختم لا يخرج أبدًا عن شريط التوقيع ولا يلمس التوقيع */
+      var r = Math.min(80 * (o.sealScale || 1) * scale, Math.min(footH * 0.6, contentW * 0.17));
       if (o.images.seal) {
         var ih = r * 2, iw = ih * (o.images.seal.width / o.images.seal.height);
         if (!dry) {
@@ -1214,14 +1689,25 @@
         ctx.imageSmoothingEnabled = true;
         ctx.textAlign = 'center';
         var ty = qy + qs + 17 * scale;
+        var capMax = Math.min(contentW, 520 * scale);
         if (o.qrCaption) {
-          setFont(13.5 * scale, 700);
+          var cSize = 13.5 * scale, cGuard = 0;
+          setFont(cSize, 700);
+          while (ctx.measureText(o.qrCaption).width > capMax && cSize > 8 * scale && cGuard++ < 40) {
+            cSize -= 0.5 * scale;
+            setFont(cSize, 700);
+          }
           ctx.fillStyle = t.ink;
           ctx.fillText(o.qrCaption, cx, ty);
           ty += 18 * scale;
         }
         if (o.qrSite) {
-          setFont(12.5 * scale, 700);
+          var sSize = 12.5 * scale, sGuard = 0;
+          setFont(sSize, 700);
+          while (ctx.measureText(o.qrSite).width > capMax && sSize > 8 * scale && sGuard++ < 40) {
+            sSize -= 0.5 * scale;
+            setFont(sSize, 700);
+          }
           ctx.fillStyle = hexA(t.ink, 0.7);
           ctx.fillText(o.qrSite, cx, ty);
         }
@@ -1232,15 +1718,36 @@
     if (o.showDates) {
       var dlab = o.dateLabels || { hijri: '', greg: '' };
       if (!dry) {
-        setFont(14 * scale, 700);
-        ctx.fillStyle = hexA(t.ink, 0.72);
-        var rightX = W - padX;
-        var leftX = padX;
         var dy = bandTop + bandH / 2 + 4 * scale;
-        ctx.textAlign = 'right';
-        ctx.fillText(dlab.hijri + ': ' + (o.hijri || ''), rightX, dy);
-        ctx.textAlign = 'left';
-        ctx.fillText(dlab.greg + ': ' + (o.greg || ''), leftX, dy);
+        var qrHalf = (o.showQR && o.images && o.images.qr) ? qs / 2 + 14 * scale : 0;
+        var availD = W / 2 - padX - qrHalf - 10 * scale;
+        function dateBlock(label, value, anchorX, align) {
+          var txt = (label ? label + ': ' : '') + (value || '');
+          if (!txt.trim()) return;
+          var size = 14 * scale, guard = 0;
+          setFont(size, 700, famBody.body);
+          while (ctx.measureText(txt).width > availD && size > 9 * scale && guard++ < 40) {
+            size -= 0.5 * scale;
+            setFont(size, 700, famBody.body);
+          }
+          ctx.fillStyle = hexA(t.ink, 0.72);
+          ctx.textAlign = align;
+          if (ctx.measureText(txt).width <= availD) {
+            ctx.fillText(txt, anchorX, dy);
+          } else {
+            /* سطرين: التسمية فوق والقيمة تحت، عشان مايتصادمش مع رمز QR */
+            ctx.fillText(label || '', anchorX, dy - size * 0.66);
+            var vs = size, vGuard = 0;
+            setFont(vs, 700, famBody.body);
+            while (ctx.measureText(value || '').width > availD && vs > 8 * scale && vGuard++ < 40) {
+              vs -= 0.5 * scale;
+              setFont(vs, 700, famBody.body);
+            }
+            ctx.fillText(value || '', anchorX, dy + vs * 0.86);
+          }
+        }
+        dateBlock(dlab.hijri, o.hijri, W - padX, 'right');
+        dateBlock(dlab.greg, o.greg, padX, 'left');
         ctx.textAlign = 'center';
       }
     }
@@ -1270,7 +1777,7 @@
     canvas.height = S.h;
     var ctx = canvas.getContext('2d');
     /* بحث تدريجي: خشن ثم دقيق — نفس النتيجة وبعدد مرات رسم أقل بكتير */
-    var STEP = 0.02, MAXI = 34; /* 1.3 ثم ينزل 0.02 حتى 0.62 */
+    var STEP = 0.02, MAXI = 44; /* 1.3 ثم ينزل 0.02 حتى 0.42 — عشان ما يحصلش تداخل في أي حالة متطرفة */
     function scaleAt(i) { return 1.3 - STEP * i; }
     function fitsAt(i) {
       var d = paint(ctx, S.w, S.h, o, scaleAt(i), true);
@@ -1288,7 +1795,7 @@
         if (f.ok) { chosen = scaleAt(fi); result = f.dry; break; }
       }
     }
-    if (chosen === null) { chosen = 0.62; result = paint(ctx, S.w, S.h, o, 0.62, true); }
+    if (chosen === null) { chosen = 0.42; result = paint(ctx, S.w, S.h, o, 0.42, true); }
     /* توزيع الفراغ الزيادة: ننزّل المحتوى شوية بدل ما يتكدّس فوق */
     var spare = Math.max(0, result.footTop - result.contentEnd);
     var unit = Math.min(S.w, S.h);
@@ -1315,6 +1822,7 @@
     SEALS: SEALS,
     BADGES: BADGES,
     drawBadge: drawBadge,
+    drawFrame: drawFrame,
     MEDALLIONS: MEDALLIONS,
     MEDALLION_LABELS: MEDALLION_LABELS,
     drawMedallion: drawMedallion,
